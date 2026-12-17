@@ -255,12 +255,15 @@ button:focus-visible, select:focus-visible {
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  min-height: 44px;
+  padding: 3px 6px 3px 14px;
+  border-radius: 14px;
+  background: #e9e5da;
   font-weight: 600;
   color: var(--ink-soft);
 }
-.repeat-label[hidden] { display: none; }
 .repeat-label select {
-  min-height: 44px;
+  min-height: 38px;
   padding: 6px 10px;
   border: 1px solid var(--line);
   border-radius: var(--radius-ctl);
@@ -289,7 +292,9 @@ button:focus-visible, select:focus-visible {
   border-radius: 16px;
   background: var(--panel);
 }
-.range-panel p { margin: 0; flex: 1; font-size: 15px; line-height: 1.5; }
+.range-panel-text { flex: 1; min-width: 0; }
+.range-panel-text strong { display: block; font-size: 15px; margin-bottom: 2px; }
+.range-panel p { margin: 0; font-size: 15px; line-height: 1.5; color: var(--ink-soft); }
 .small-btn {
   min-height: 44px;
   padding: 8px 14px;

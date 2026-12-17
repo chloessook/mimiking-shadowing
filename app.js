@@ -438,7 +438,7 @@ function renderSentences() {
       const startBtn = document.createElement("button");
       startBtn.type = "button";
       startBtn.className = "btn-start";
-      startBtn.textContent = "시작";
+      startBtn.textContent = "시작문장";
       startBtn.addEventListener("click", (e) => {
         e.stopPropagation();
         setRangeStart(idx);
@@ -446,7 +446,7 @@ function renderSentences() {
       const endBtn = document.createElement("button");
       endBtn.type = "button";
       endBtn.className = "btn-end";
-      endBtn.textContent = "끝";
+      endBtn.textContent = "끝문장";
       endBtn.addEventListener("click", (e) => {
         e.stopPropagation();
         setRangeEnd(idx);
@@ -528,7 +528,7 @@ function renderRangePanel() {
       (state.range.end + 1) + "번 문장까지 반복";
     clear.hidden = false;
   } else {
-    text.textContent = "문장을 누르면 시작과 끝을 정할 수 있어요.";
+    text.textContent = "문장을 눌러 시작과 끝을 정하세요.";
     clear.hidden = true;
   }
 }
@@ -566,6 +566,19 @@ function tick() {
           if (state.sentenceJob === job) {
             mediaSeek(starts[job.idx]);
             mediaPlay();
+          }
+        }, pauseMs);
+      } else if (state.range &&
+          job.idx >= state.range.start && job.idx <= state.range.end) {
+        // 문장 모드 구간 반복: 구간 안 문장을 차례로, 끝에서 처음으로
+        const next = job.idx < state.range.end
+          ? job.idx + 1 : state.range.start;
+        const len = sentenceEnd(p, job.idx) - (starts[job.idx] || 0);
+        const pauseMs = Math.min(Math.max(len, 1), 3) * 1000;
+        state.sentenceJob = null;
+        player.repeatTimer = setTimeout(() => {
+          if (!state.sentenceJob && state.mode === "sentence") {
+            playSentence(next, state.repeat);
           }
         }, pauseMs);
       } else {
@@ -624,7 +637,7 @@ function syncControls() {
     b.setAttribute("aria-pressed",
       Number(b.dataset.rate) === state.rate ? "true" : "false");
   });
-  $("#repeat-wrap").hidden = state.mode !== "sentence";
+  // 반복 횟수는 모드와 상관없이 항상 보인다 (원본 앱과 같게)
   $("#repeat-count").value = String(state.repeat);
 }
 
@@ -719,7 +732,11 @@ function bindControls() {
       return;
     }
     if (state.mode === "sentence") {
-      const idx = state.currentIdx >= 0 ? state.currentIdx : 0;
+      let idx = state.currentIdx >= 0 ? state.currentIdx : 0;
+      if (state.range &&
+          (idx < state.range.start || idx > state.range.end)) {
+        idx = state.range.start;
+      }
       playSentence(idx, state.repeat);
       return;
     }
