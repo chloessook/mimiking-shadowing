@@ -374,7 +374,8 @@ function passageMeta(p) {
 function updatePosition() {
   const total = (state.current && state.current.sentences || []).length;
   const cur = Math.min(Math.max(state.currentIdx + 1, 1), Math.max(total, 1));
-  $("#sentence-position").textContent = total ? total + "문장 중 " + cur + "번" : "";
+  $("#sentence-position").textContent = total
+    ? total + "문장 중 " + cur + "번" + (state.playing ? " 재생 중" : "") : "";
 }
 function stopYtStatus() {
   if (player.ytLoadTimer) clearInterval(player.ytLoadTimer);
@@ -416,7 +417,18 @@ function openPassage(p) {
   badge.hidden = !kindBadge(p);
   badge.classList.toggle("podcast", p.kind === "podcast");
   $("#speed-label").textContent = p.kind === "audio" ? "" : "속도";
-  $("#practice-hint").textContent = "문장을 누르면 그 문장부터 재생돼요.";
+  const hint = $("#practice-hint");
+  if (p.kind === "youtube") {
+    hint.hidden = false;
+    hint.textContent =
+      "문장을 누르면 그 문장부터 영상을 다시 불러와요. 구간 반복과 속도 조절은 영상 안 설정에서 해 주세요.";
+  } else if (p.kind === "podcast") {
+    hint.hidden = false;
+    hint.textContent = "문장을 누르면 그 문장부터 재생돼요.";
+  } else {
+    hint.hidden = true;
+    hint.textContent = "";
+  }
   const ext = $("#external-link");
   if (p.kind === "youtube" && p.youtube_id) {
     ext.href = "https://www.youtube.com/watch?v=" + encodeURIComponent(p.youtube_id);
@@ -520,10 +532,14 @@ function renderSentences() {
     if (idx === state.tapped) {
       const btns = document.createElement("div");
       btns.className = "range-btns";
+      const label = document.createElement("span");
+      label.className = "tapped-label";
+      label.textContent = (idx + 1) + "번 문장";
+      btns.appendChild(label);
       const startBtn = document.createElement("button");
       startBtn.type = "button";
       startBtn.className = "btn-start";
-      startBtn.textContent = "시작문장";
+      startBtn.textContent = "시작";
       startBtn.addEventListener("click", (e) => {
         e.stopPropagation();
         setRangeStart(idx);
@@ -531,7 +547,7 @@ function renderSentences() {
       const endBtn = document.createElement("button");
       endBtn.type = "button";
       endBtn.className = "btn-end";
-      endBtn.textContent = "끝문장";
+      endBtn.textContent = "끝";
       endBtn.addEventListener("click", (e) => {
         e.stopPropagation();
         setRangeEnd(idx);
@@ -635,10 +651,11 @@ function renderRangePanel() {
   $("#ab-loops").value = String(state.rangeLoops);
   $("#ab-infinite").checked = state.rangeInfinite;
   const summary = $("#range-summary");
-  summary.hidden = state.rangePanelOpen || !state.range;
+  summary.hidden = state.rangePanelOpen;
   summary.textContent = state.range
-    ? "시작 " + (state.range.start + 1) + "번 · 끝 " + (state.range.end + 1) + "번"
-    : "";
+    ? (state.range.start + 1) + "번부터 " + (state.range.end + 1) + "번 문장까지 " +
+      (state.rangeInfinite ? "계속 반복" : state.rangeLoops + "번 반복")
+    : "반복할 구간을 정해보세요";
 }
 
 function applyRangePanelOpen() {
@@ -763,6 +780,7 @@ function setPlaying(on) {
   const btn = $("#play-btn");
   btn.textContent = on ? "⏸" : "▶";
   btn.setAttribute("aria-label", on ? "일시정지" : "재생");
+  updatePosition();
 }
 
 /* ---------- 컨트롤 ---------- */
@@ -878,11 +896,13 @@ function bindControls() {
     store.set("rangeLoops", state.rangeLoops);
     state.rangeCycle = 1;
     e.target.value = String(state.rangeLoops);
+    renderRangePanel();
   });
   $("#range-infinite").addEventListener("change", (e) => {
     state.rangeInfinite = e.target.checked;
     store.set("rangeInfinite", state.rangeInfinite);
     state.rangeCycle = 1;
+    renderRangePanel();
   });
 
   $("#range-toggle").addEventListener("click", () => {
