@@ -641,8 +641,11 @@ function renderRangePanel() {
   const summary = $("#range-summary");
   summary.hidden = state.rangePanelOpen;
   summary.textContent = state.range
-    ? (state.range.start + 1) + "번부터 " + (state.range.end + 1) + "번 문장까지 " +
-      (state.rangeInfinite ? "계속 반복" : state.rangeLoops + "번 반복")
+    ? (window.innerWidth < 640
+        ? (state.range.start + 1) + "–" + (state.range.end + 1) + "번 · " +
+          (state.rangeInfinite ? "계속 반복" : state.rangeLoops + "번 반복")
+        : (state.range.start + 1) + "번부터 " + (state.range.end + 1) + "번 문장까지 " +
+          (state.rangeInfinite ? "계속 반복" : state.rangeLoops + "번 반복"))
     : "반복할 구간을 정해보세요";
 }
 
@@ -895,7 +898,7 @@ function bindControls() {
 
   $("#range-toggle").addEventListener("click", () => {
     state.rangePanelOpen = !state.rangePanelOpen;
-    store.set("rangePanelOpen", state.rangePanelOpen);
+    store.set("rangePanelOpenA", state.rangePanelOpen);
     applyRangePanelOpen();
   });
 
@@ -1014,6 +1017,27 @@ function bindControls() {
   const closeHelp = () => { modal.hidden = true; };
   $("#help-btn").addEventListener("click", openHelp);
   $("#help-btn-2").addEventListener("click", openHelp);
+  $("#help-btn-3").addEventListener("click", openHelp);
+
+  const moreBtn = $("#more-btn");
+  const moreMenu = $("#more-menu");
+  const closeMore = () => {
+    moreMenu.hidden = true;
+    moreBtn.setAttribute("aria-expanded", "false");
+  };
+  moreBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const open = moreMenu.hidden;
+    moreMenu.hidden = !open;
+    moreBtn.setAttribute("aria-expanded", String(open));
+  });
+  moreMenu.addEventListener("click", closeMore);
+  document.addEventListener("click", (e) => {
+    if (!moreMenu.hidden && !e.target.closest(".more-wrap")) closeMore();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeMore();
+  });
   $("#help-close").addEventListener("click", closeHelp);
   modal.addEventListener("click", (e) => { if (e.target === modal) closeHelp(); });
   document.addEventListener("keydown", (e) => {
@@ -1031,7 +1055,7 @@ async function init() {
   state.repeat = Math.min(Math.max(store.get("repeat", 1), 1), 20);
   state.rangeLoops = Math.min(Math.max(store.get("rangeLoops", 5), 1), 99);
   state.rangeInfinite = !!store.get("rangeInfinite", false);
-  state.rangePanelOpen = store.get("rangePanelOpen", true) !== false;
+  state.rangePanelOpen = store.get("rangePanelOpenA", false) === true;
   applyRangePanelOpen();
 
   bindControls();

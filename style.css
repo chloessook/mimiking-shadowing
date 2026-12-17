@@ -806,3 +806,103 @@ button:focus-visible, select:focus-visible {
   #practice .play-btn { width: 52px; height: 52px; font-size: 21px; }
   #practice .round-btn { width: 40px; height: 40px; }
 }
+
+/* ---------- 시안 A: 문장 우선 미니멀 ---------- */
+#practice { padding: 10px 24px 0; }
+.practice-head { align-items: center; gap: 10px; position: relative; }
+.back-btn { min-height: 36px; padding: 4px 0; font-size: 14px; color: #0b7a75; }
+.practice-title { padding-top: 0; }
+.practice-title strong { font-size: 16px; }
+.practice-title span { font-size: 12.5px; color: #6b7280; }
+.practice-help { flex: none; min-height: 36px; padding: 4px 2px; font-size: 14px; color: #0b7a75; }
+.more-wrap { flex: none; position: relative; }
+.more-btn {
+  width: 36px; height: 36px; border: 0; border-radius: 10px;
+  background: transparent; font-size: 20px; line-height: 1; color: #55635f;
+}
+.more-btn:active, .more-btn[aria-expanded="true"] { background: #e3e6e9; }
+.more-menu {
+  position: absolute; top: calc(100% + 6px); right: 0; z-index: 30;
+  min-width: 176px; padding: 6px;
+  background: #fff; border: 1px solid #e2e5e8; border-radius: 14px;
+  box-shadow: 0 10px 28px rgba(28, 36, 34, 0.16);
+  display: flex; flex-direction: column;
+}
+.more-menu[hidden] { display: none; }
+.more-item {
+  display: block; width: 100%; text-align: left;
+  padding: 10px 12px; border: 0; border-radius: 9px; background: transparent;
+  font-size: 14px; color: #1c2422; text-decoration: none; cursor: pointer;
+}
+.more-item:active { background: #eef0f2; }
+.more-item[hidden] { display: none; }
+.more-delete { color: #b3402f; }
+@media (hover: hover) { .more-item:hover { background: #eef0f2; } }
+
+/* 영상 작게 가운데 */
+#practice .media-box { width: min(420px, 100%); margin: 8px auto 10px; }
+#practice .media-box iframe { border-radius: 14px; }
+.media-status { text-align: center; }
+
+/* 도구 모음: 카드 없이 한 줄 */
+.toolbar { margin-top: 0; padding: 0 0 10px; background: transparent; border-radius: 0; }
+.toolbar-row { gap: 6px 10px; min-height: 36px; }
+#practice .segmented { padding: 3px; border-radius: 10px; background: #e3e6e9; }
+#practice .segmented button {
+  min-height: 30px; min-width: 0; padding: 5px 12px;
+  border-radius: 8px; font-size: 13.5px;
+}
+.toolbar-row #rate-seg button { min-width: 44px; padding: 5px 8px; }
+.toolbar-speed { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; }
+.speed-label { font-size: 13px; color: #6b7280; font-weight: 400; }
+.sentence-position { font-size: 13px; color: #6b7280; }
+
+/* 문장이 주인공 */
+#practice .sentence-list { padding: 4px 2px 12px; }
+#practice .sentence { padding: 9px 10px 9px 44px; border-radius: 12px; }
+#practice .sentence::before { top: 12px; color: #8a9199; }
+
+/* 구간 패널: 접힌 막대 기본, 펼치면 본문만 스크롤 */
+#practice .range-panel { margin: 0 0 2px; padding: 0; border-radius: 14px; }
+#practice .range-panel.collapsed { padding: 0; }
+#practice .range-head { padding: 5px 14px; min-height: 44px; }
+#practice .range-toggle { min-height: 34px; flex-wrap: nowrap; }
+#practice .range-title { font-size: 14.5px; white-space: nowrap; }
+#practice .range-sub, #practice .range-summary {
+  font-size: 13px; color: #5b6b78; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis;
+}
+#practice .range-body { padding: 0 14px 12px; overflow-y: auto; }
+#practice .range-panel:not(.collapsed) .range-body { max-height: 40dvh; }
+#practice .range-clear { min-height: 34px; }
+
+/* 재생 바 작게 */
+#practice .bar-bottom {
+  margin: 0 -24px; padding: 8px 12px calc(10px + env(safe-area-inset-bottom));
+  background: #f5f5f7; gap: 26px;
+}
+#practice .play-btn { width: 48px; height: 48px; }
+#practice .round-btn { width: 36px; height: 36px; }
+
+@media (max-width: 639px) {
+  #practice { padding: 8px 14px 0; }
+  .practice-head { gap: 8px; }
+  .back-btn { min-height: 40px; }
+  .practice-help { display: none; }
+  .more-btn { width: 40px; height: 40px; }
+  /* 영상 높이 약 190px 이하로 제한 */
+  #practice .media-box { width: min(100%, 338px); margin: 6px auto 8px; }
+  .toolbar { padding-bottom: 8px; }
+  .toolbar-row { min-height: 0; gap: 6px 8px; }
+  #practice .segmented button { min-height: 36px; padding: 6px 12px; }
+  .toolbar-row #rate-seg button { min-width: 46px; }
+  .sentence-position { font-size: 12.5px; }
+  #practice .sentence-list { min-height: 180px; }
+  #practice .sentence { padding: 9px 10px 9px 40px; }
+  #practice .range-head { padding: 4px 12px; }
+  #practice .range-body { padding: 0 12px 10px; }
+  #practice .range-panel:not(.collapsed) .range-body { max-height: 34dvh; }
+  #practice .bar-bottom { margin: 0 -14px; gap: 22px; }
+  #practice .play-btn { width: 52px; height: 52px; }
+  #practice .round-btn { width: 40px; height: 40px; }
+}
