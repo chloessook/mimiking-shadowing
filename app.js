@@ -471,6 +471,9 @@ function openPassage(p) {
 
   renderSentences();
   renderRangePanel();
+  // 이전 구절의 스크롤 위치가 남지 않게 처음으로 돌리고 현재 문장을 보여준다
+  $("#sentence-list").scrollTop = 0;
+  requestAnimationFrame(() => scrollCurrentIntoView({ instant: true, force: true }));
   updateTimeLabel(0);
   startTicking();
 }
@@ -569,6 +572,64 @@ function paintSentences() {
   updatePosition();
 }
 
+/* 지금 읽는 문장이 가려지지 않게 문장 목록 안에서 직접 스크롤한다.
+   scrollIntoView는 페이지 전체를 움직이거나 문장 위쪽이 잘린 채 멈출 수 있어
+   목록 컨테이너 기준으로 위치를 계산한다. 시작/끝 버튼 줄까지 포함해
+   문장 전체가 보이는지 확인하고, 이미 다 보이면 손대지 않는다
+   (사용자가 직접 스크롤해 읽는 중일 때 방해하지 않기 위해). */
+function visibleListHeight(list) {
+  const listRect = list.getBoundingClientRect();
+  let visibleBottom = listRect.bottom;
+  // 플로팅 구간 패널이 펼쳐져 목록 아래쪽을 덮으면 그만큼 보이는 높이가 준다
+  document.querySelectorAll(
+    "#range-panel:not([hidden]):not(.collapsed) .range-body," +
+    "#whole-panel:not([hidden]):not(.collapsed) .range-body"
+  ).forEach((body) => {
+    const r = body.getBoundingClientRect();
+    if (r.height > 0 && r.top < visibleBottom && r.bottom > listRect.top) {
+      visibleBottom = Math.min(visibleBottom, r.top - 8);
+    }
+  });
+  return Math.max(visibleBottom - listRect.top, 0);
+}
+
+function scrollSentenceIntoView(idx, opts) {
+  const options = opts || {};
+  const list = $("#sentence-list");
+  if (!list || idx === undefined || idx < 0) return;
+  const el = list.querySelector('.sentence[data-idx="' + idx + '"]');
+  if (!el) return;
+
+  const listRect = list.getBoundingClientRect();
+  const elRect = el.getBoundingClientRect();
+  // 목록 콘텐츠 좌표계에서의 문장 위치 (버튼 줄 포함 전체 높이)
+  const elTop = list.scrollTop + (elRect.top - listRect.top);
+  const elBottom = elTop + elRect.height;
+  const visibleHeight = visibleListHeight(list);
+  const viewTop = list.scrollTop;
+  const viewBottom = viewTop + visibleHeight;
+
+  const fullyVisible = elTop >= viewTop + 4 && elBottom <= viewBottom - 4;
+  if (fullyVisible && !options.force) return;
+
+  // 문장 위쪽에 24px 여백을 두고 목록 위쪽에 붙인다.
+  // 문장이 보이는 영역보다 길어도 위쪽부터 읽을 수 있게 같은 위치로 간다.
+  const maxScroll = Math.max(list.scrollHeight - list.clientHeight, 0);
+  const target = Math.min(Math.max(elTop - 24, 0), maxScroll);
+  if (Math.abs(list.scrollTop - target) < 2) return;
+
+  const reduceMotion = window.matchMedia &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  list.scrollTo({
+    top: target,
+    behavior: options.instant || reduceMotion ? "auto" : "smooth"
+  });
+}
+
+function scrollCurrentIntoView(opts) {
+  scrollSentenceIntoView(state.currentIdx, opts);
+}
+
 function tapSentence(idx) {
   const p = state.current;
   if (!p) return;
@@ -576,9 +637,8 @@ function tapSentence(idx) {
   state.tapped = idx;
   state.rangeCycle = 1;
   renderSentences();
-  const tappedEl = document.querySelector(
-    '#sentence-list .sentence[data-idx="' + idx + '"]');
-  if (tappedEl) tappedEl.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  // 시작/끝 버튼 줄이 생겨 문장이 길어졌으므로 전체가 보이는지 다시 확인한다
+  scrollSentenceIntoView(idx);
   if (starts[idx] === undefined) return;
 
   if (state.mode === "sentence") {
@@ -599,6 +659,7 @@ function playSentence(idx, times) {
   state.sentenceJob = { idx: idx, left: times };
   state.currentIdx = idx;
   paintSentences();
+  scrollSentenceIntoView(idx);
   mediaSeek(starts[idx]);
   mediaPlay();
 }
@@ -754,11 +815,7 @@ function tick() {
   if (idx !== state.currentIdx) {
     state.currentIdx = idx;
     paintSentences();
-    if (idx >= 0) {
-      const el = document.querySelector(
-        '#sentence-list .sentence[data-idx="' + idx + '"]');
-      if (el) el.scrollIntoView({ block: "center", behavior: "smooth" });
-    }
+    if (idx >= 0) scrollSentenceIntoView(idx);
   }
 }
 
@@ -879,6 +936,8 @@ function bindControls() {
       state.sentenceJob = null;
       state.rangeCycle = 1;
       syncControls();
+      // 패널이 바뀌어 목록 높이가 달라질 수 있으니 현재 문장을 다시 보여준다
+      requestAnimationFrame(() => scrollCurrentIntoView());
     });
   });
   document.querySelectorAll("#version-seg button").forEach((b) => {
@@ -914,6 +973,10 @@ function bindControls() {
     state.rangePanelOpen = !state.rangePanelOpen;
     store.set("rangePanelOpenA", state.rangePanelOpen);
     applyRangePanelOpen();
+    // 플로팅 패널이 현재 문장을 덮으면 가려지지 않는 쪽으로 옮긴다
+    if (state.rangePanelOpen) {
+      requestAnimationFrame(() => scrollCurrentIntoView());
+    }
   });
 
   $("#panel-start-btn").addEventListener("click", () => {
@@ -941,6 +1004,7 @@ function bindControls() {
     const panel = $("#whole-panel");
     const collapsed = panel.classList.toggle("collapsed");
     $("#whole-toggle").setAttribute("aria-expanded", String(!collapsed));
+    if (!collapsed) requestAnimationFrame(() => scrollCurrentIntoView());
   });
 
   // 플로팅 패널: 바깥을 누르거나 Esc를 누르면 접힌다.
@@ -1009,8 +1073,11 @@ function bindControls() {
       if (t < (starts[state.range.start] || 0) ||
           t >= sentenceEnd(p, state.range.end)) {
         mediaSeek(starts[state.range.start] || 0);
+        state.currentIdx = state.range.start;
+        paintSentences();
       }
     }
+    scrollCurrentIntoView();
     mediaPlay();
   });
 
@@ -1025,7 +1092,13 @@ function bindControls() {
     state.rangeCycle = 1;
     renderSentences();
     if (state.mode === "sentence") playSentence(idx, state.repeat);
-    else { mediaSeek(starts[idx]); mediaPlay(); }
+    else {
+      state.currentIdx = idx;
+      paintSentences();
+      scrollSentenceIntoView(idx);
+      mediaSeek(starts[idx]);
+      mediaPlay();
+    }
   };
   $("#prev-btn").addEventListener("click", () => step(-1));
   $("#next-btn").addEventListener("click", () => step(1));
@@ -1041,6 +1114,7 @@ function bindControls() {
     if (starts[idx] !== undefined) mediaSeek(starts[idx]);
     state.currentIdx = idx;
     paintSentences();
+    scrollSentenceIntoView(idx);
     updateTimeLabel(starts[idx] || 0);
   });
 

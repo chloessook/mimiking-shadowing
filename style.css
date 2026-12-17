@@ -937,3 +937,7 @@ button:focus-visible, select:focus-visible {
 @media (max-width: 639px) {
   #practice .range-panel:not(.collapsed) .range-body { padding: 12px; }
 }
+
+/* 현재 문장 자동 스크롤: 위쪽 24px 여백을 두고 붙인다 (app.js 계산과 같은 값).
+   키보드 포커스로 문장에 이동할 때도 같은 여백을 쓴다. */
+#practice .sentence-list { scroll-padding-top: 24px; scroll-padding-bottom: 24px; }
