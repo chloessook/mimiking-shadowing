@@ -606,3 +606,73 @@ button:focus-visible, select:focus-visible {
   .modal-body h3 { font-size: 16px; }
   .modal-body p { font-size: 15px; }
 }
+
+/* ---------- 연습 화면 그리드 (데스크탑 기준) ---------- */
+/* 영상 있으면 왼쪽 열(영상+컨트롤) / 오른쪽 문장, 없으면 가운데 한 열 */
+#practice {
+  display: grid;
+  height: 100dvh;
+  max-width: 760px;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+  grid-template-areas:
+    "header"
+    "side"
+    "sentences"
+    "panel"
+    "transport";
+  column-gap: 20px;
+}
+#practice:has(.media-box:not([hidden])) {
+  max-width: 1120px;
+  grid-template-columns: 460px minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  grid-template-areas:
+    "header header"
+    "side sentences"
+    "panel panel"
+    "transport transport";
+}
+#practice .bar-top { grid-area: header; }
+.practice-side { grid-area: side; min-width: 0; align-self: start; }
+#practice .sentence-list {
+  grid-area: sentences;
+  min-height: 0;
+  padding: 10px 4px 18px;
+  scroll-padding: 12px 0;
+}
+#practice .range-panel { grid-area: panel; }
+#practice .bar-bottom { grid-area: transport; }
+#practice .media-box { max-width: 460px; margin: 10px 0 2px; }
+#practice .media-box iframe { max-height: 300px; }
+.range-toggle:focus-visible {
+  outline: 2px solid rgba(14, 124, 116, 0.55);
+  outline-offset: 1px;
+  border-radius: 8px;
+}
+
+/* 태블릿: 한 열, 영상 높이 제한, 문장에 실제 높이 확보 */
+@media (max-width: 1023px) {
+  #practice, #practice:has(.media-box:not([hidden])) {
+    max-width: 760px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(220px, 1fr) auto auto;
+    grid-template-areas: "header" "side" "sentences" "panel" "transport";
+  }
+  #practice .media-box {
+    width: min(100%, calc(38vh * 16 / 9));
+    max-width: none;
+    margin: 8px auto 2px;
+  }
+  #practice .media-box iframe { max-height: 38vh; }
+}
+
+/* 모바일: 쌓기, 영상 34vh, 문장 최소 180px 스크롤 */
+@media (max-width: 639px) {
+  #practice, #practice:has(.media-box:not([hidden])) {
+    grid-template-rows: auto auto minmax(180px, 1fr) auto auto;
+  }
+  #practice .media-box { width: min(100%, calc(34vh * 16 / 9)); }
+  #practice .media-box iframe { max-height: 34vh; }
+  #practice .sentence-list { padding: 8px 2px 16px; }
+}
