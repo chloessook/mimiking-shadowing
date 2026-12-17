@@ -422,9 +422,6 @@ function openPassage(p) {
     hint.hidden = false;
     hint.textContent =
       "문장을 누르면 그 문장부터 영상을 다시 불러와요. 구간 반복과 속도 조절은 영상 안 설정에서 해 주세요.";
-  } else if (p.kind === "podcast") {
-    hint.hidden = false;
-    hint.textContent = "문장을 누르면 그 문장부터 재생돼요.";
   } else {
     hint.hidden = true;
     hint.textContent = "";
