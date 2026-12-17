@@ -60,6 +60,7 @@ const state = {
   range: null,            // {start, end} 문장 번호(0부터)
   rangeLoops: 5,          // 구간 전체 반복 횟수
   rangeInfinite: false,   // 계속 반복
+  rangePanelOpen: true,   // 구간 반복 패널 펼침 여부
   rangeCycle: 1,          // 지금 몇 번째 구간 반복인지
   tapped: -1,             // 시작/끝 버튼이 열린 문장
   currentIdx: -1,
@@ -490,6 +491,9 @@ function tapSentence(idx) {
   state.tapped = idx;
   state.rangeCycle = 1;
   renderSentences();
+  const tappedEl = document.querySelector(
+    '#sentence-list .sentence[data-idx="' + idx + '"]');
+  if (tappedEl) tappedEl.scrollIntoView({ block: "nearest", behavior: "smooth" });
   if (starts[idx] === undefined) return;
 
   if (state.mode === "sentence") {
@@ -544,6 +548,17 @@ function renderRangePanel() {
   $("#range-loops").value = String(state.rangeLoops);
   $("#range-infinite").checked = state.rangeInfinite;
   $("#repeat-count").value = String(state.repeat);
+  const summary = $("#range-summary");
+  summary.hidden = state.rangePanelOpen || !state.range;
+  summary.textContent = state.range
+    ? "시작 " + (state.range.start + 1) + "번 · 끝 " + (state.range.end + 1) + "번"
+    : "";
+}
+
+function applyRangePanelOpen() {
+  $("#range-panel").classList.toggle("collapsed", !state.rangePanelOpen);
+  $("#range-toggle").setAttribute("aria-expanded", String(state.rangePanelOpen));
+  renderRangePanel();
 }
 
 /* 재생 위치 따라가기 */
@@ -759,6 +774,12 @@ function bindControls() {
     state.rangeCycle = 1;
   });
 
+  $("#range-toggle").addEventListener("click", () => {
+    state.rangePanelOpen = !state.rangePanelOpen;
+    store.set("rangePanelOpen", state.rangePanelOpen);
+    applyRangePanelOpen();
+  });
+
   $("#panel-start-btn").addEventListener("click", () => {
     const idx = panelTargetIdx();
     state.tapped = idx;
@@ -862,6 +883,8 @@ async function init() {
   state.repeat = Math.min(Math.max(store.get("repeat", 1), 1), 10);
   state.rangeLoops = Math.min(Math.max(store.get("rangeLoops", 5), 1), 99);
   state.rangeInfinite = !!store.get("rangeInfinite", false);
+  state.rangePanelOpen = store.get("rangePanelOpen", true) !== false;
+  applyRangePanelOpen();
 
   bindControls();
   $("#lib-status").textContent = "구절을 불러오는 중이에요.";

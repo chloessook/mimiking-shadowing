@@ -7,7 +7,7 @@
 <title>미미킹 쉐도잉</title>
 <link rel="preconnect" href="https://www.youtube.com">
 <link rel="preconnect" href="https://i.ytimg.com">
-<link rel="stylesheet" href="style.css?v=20261218d">
+<link rel="stylesheet" href="style.css?v=20261218e">
 </head>
 <body>
 
@@ -45,6 +45,12 @@
     <button id="help-btn-2" class="text-btn" type="button">사용법</button>
   </header>
 
+
+
+
+
+  <div id="media-box" class="media-box" hidden></div>
+
   <div class="controls">
     <div class="segmented" id="mode-seg" role="group" aria-label="연습 방식">
       <button type="button" data-mode="whole">통째로</button>
@@ -62,15 +68,22 @@
     </div>
   </div>
 
+  <ol id="sentence-list" class="sentence-list" aria-label="문장 목록"></ol>
+
   <section id="range-panel" class="range-panel" aria-label="문장 구간 반복">
     <div class="range-head">
+      <button id="range-toggle" class="range-toggle" type="button" aria-expanded="true" aria-controls="range-body">
       <strong class="range-title">
         <svg class="range-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>
         문장 구간 반복
       </strong>
       <span class="range-sub">반복할 구간을 정해보세요</span>
+      <span id="range-summary" class="range-summary" hidden></span>
+      <svg class="range-chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
       <button id="range-clear" class="range-clear" type="button" hidden>반복 해제</button>
     </div>
+    <div id="range-body" class="range-body">
     <div class="range-btns panel-range-btns">
       <button id="panel-start-btn" class="btn-start" type="button">시작문장</button>
       <button id="panel-end-btn" class="btn-end" type="button">끝문장</button>
@@ -91,11 +104,8 @@
       </span>
       <span>번 · 사이에 잠깐 쉬어요</span>
     </div>
+    </div>
   </section>
-
-  <div id="media-box" class="media-box" hidden></div>
-
-  <ol id="sentence-list" class="sentence-list" aria-label="문장 목록"></ol>
 
   <footer class="bar bar-bottom">
     <button id="prev-btn" class="round-btn" type="button" aria-label="이전 문장">⏮</button>
@@ -131,6 +141,6 @@
 </div>
 
 <script src="config.js"></script>
-<script src="app.js?v=20261218d"></script>
+<script src="app.js?v=20261218e"></script>
 </body>
 </html>
