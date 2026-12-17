@@ -348,10 +348,23 @@ button:focus-visible, select:focus-visible {
   color: var(--ink-soft);
 }
 .sentence.current { background: var(--highlight); }
-.sentence.in-range { background: var(--teal-soft); }
-.sentence.current.in-range { background: var(--highlight); }
-.sentence.range-start { box-shadow: inset 0 0 0 2px var(--teal); }
-.sentence.range-end { box-shadow: inset 0 0 0 2px var(--red); }
+.sentence.in-range { background: #eef4f2; }
+.sentence.range-start { background: #c9e6df; }
+.sentence.range-end { background: #f6d5cf; }
+.sentence.current { background: var(--highlight); }
+.sentence.range-start::after, .sentence.range-end::after {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.sentence.range-start::after { content: "시작"; background: var(--teal); }
+.sentence.range-end::after { content: "끝"; background: var(--red); }
 
 .range-btns {
   display: flex;
