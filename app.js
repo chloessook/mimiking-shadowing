@@ -56,8 +56,11 @@ const state = {
   mode: "whole",          // whole | sentence
   version: "slow",        // audio: slow | normal
   rate: 1,                // youtube/podcast 속도
-  repeat: 1,              // 한 문장 반복 횟수
+  repeat: 1,              // 한 문장 반복 횟수 (1-10)
   range: null,            // {start, end} 문장 번호(0부터)
+  rangeLoops: 5,          // 구간 전체 반복 횟수
+  rangeInfinite: false,   // 계속 반복
+  rangeCycle: 1,          // 지금 몇 번째 구간 반복인지
   tapped: -1,             // 시작/끝 버튼이 열린 문장
   currentIdx: -1,
   playing: false,
@@ -350,6 +353,7 @@ function openPassage(p) {
   haltAll();
   state.current = p;
   state.range = null;
+  state.rangeCycle = 1;
   state.tapped = -1;
   state.currentIdx = -1;
   state.sentenceJob = null;
@@ -484,6 +488,7 @@ function tapSentence(idx) {
   if (!p) return;
   const starts = startsOf(p);
   state.tapped = idx;
+  state.rangeCycle = 1;
   renderSentences();
   if (starts[idx] === undefined) return;
 
@@ -513,26 +518,32 @@ function playSentence(idx, times) {
 function setRangeStart(idx) {
   const end = state.range && state.range.end >= idx ? state.range.end : idx;
   state.range = { start: idx, end: end };
+  state.rangeCycle = 1;
   renderRangePanel();
   paintSentences();
 }
 function setRangeEnd(idx) {
   const start = state.range && state.range.start <= idx ? state.range.start : idx;
   state.range = { start: start, end: idx };
+  state.rangeCycle = 1;
   renderRangePanel();
   paintSentences();
 }
+function panelTargetIdx() {
+  const sentences = (state.current && state.current.sentences) || [];
+  let idx = state.tapped >= 0 ? state.tapped
+    : (state.currentIdx >= 0 ? state.currentIdx : 0);
+  return Math.min(Math.max(idx, 0), Math.max(sentences.length - 1, 0));
+}
 function renderRangePanel() {
-  const text = $("#range-text");
-  const clear = $("#range-clear");
-  if (state.range) {
-    text.textContent = (state.range.start + 1) + "번부터 " +
-      (state.range.end + 1) + "번 문장까지 반복";
-    clear.hidden = false;
-  } else {
-    text.textContent = "문장을 눌러 시작과 끝을 정하세요.";
-    clear.hidden = true;
-  }
+  $("#range-start-val").textContent = state.range
+    ? (state.range.start + 1) + "번" : "아직 없음";
+  $("#range-end-val").textContent = state.range
+    ? (state.range.end + 1) + "번" : "아직 없음";
+  $("#range-clear").hidden = !state.range;
+  $("#range-loops").value = String(state.rangeLoops);
+  $("#range-infinite").checked = state.rangeInfinite;
+  $("#repeat-count").value = String(state.repeat);
 }
 
 /* 재생 위치 따라가기 */
@@ -572,17 +583,25 @@ function tick() {
         }, pauseMs);
       } else if (state.range &&
           job.idx >= state.range.start && job.idx <= state.range.end) {
-        // 문장 모드 구간 반복: 구간 안 문장을 차례로, 끝에서 처음으로
-        const next = job.idx < state.range.end
-          ? job.idx + 1 : state.range.start;
-        const len = sentenceEnd(p, job.idx) - (starts[job.idx] || 0);
-        const pauseMs = Math.min(Math.max(len, 1), 3) * 1000;
-        state.sentenceJob = null;
-        player.repeatTimer = setTimeout(() => {
-          if (!state.sentenceJob && state.mode === "sentence") {
-            playSentence(next, state.repeat);
-          }
-        }, pauseMs);
+        // 문장 모드 구간 반복: 구간 안 문장을 차례로, 끝에서 처음으로.
+        // 구간을 한 바퀴 돌면 1회로 세고, 정한 횟수만큼만 돈다.
+        const wraps = job.idx >= state.range.end;
+        if (wraps && !state.rangeInfinite &&
+            state.rangeCycle >= state.rangeLoops) {
+          state.sentenceJob = null;
+          state.rangeCycle = 1;
+        } else {
+          if (wraps) state.rangeCycle += 1;
+          const next = wraps ? state.range.start : job.idx + 1;
+          const len = sentenceEnd(p, job.idx) - (starts[job.idx] || 0);
+          const pauseMs = Math.min(Math.max(len, 1), 3) * 1000;
+          state.sentenceJob = null;
+          player.repeatTimer = setTimeout(() => {
+            if (!state.sentenceJob && state.mode === "sentence") {
+              playSentence(next, state.repeat);
+            }
+          }, pauseMs);
+        }
       } else {
         state.sentenceJob = null;
       }
@@ -590,9 +609,15 @@ function tick() {
     return;
   }
 
-  // 통째로: 구간 반복
+  // 통째로: 구간 반복 (정한 횟수만큼만, 계속 반복이면 무한)
   if (state.mode === "whole" && state.range) {
     if (t >= sentenceEnd(p, state.range.end) - 0.05) {
+      if (!state.rangeInfinite && state.rangeCycle >= state.rangeLoops) {
+        mediaPause();
+        state.rangeCycle = 1;
+        return;
+      }
+      state.rangeCycle += 1;
       mediaSeek(starts[state.range.start] || 0);
     }
   }
@@ -639,8 +664,7 @@ function syncControls() {
     b.setAttribute("aria-pressed",
       Number(b.dataset.rate) === state.rate ? "true" : "false");
   });
-  // 반복 횟수는 모드와 상관없이 항상 보인다 (원본 앱과 같게)
-  $("#repeat-count").value = String(state.repeat);
+  renderRangePanel();
 }
 
 function switchVersion(next) {
@@ -704,6 +728,7 @@ function bindControls() {
       store.set("mode", state.mode);
       clearTimeout(player.repeatTimer);
       state.sentenceJob = null;
+      state.rangeCycle = 1;
       syncControls();
     });
   });
@@ -713,13 +738,43 @@ function bindControls() {
   document.querySelectorAll("#rate-seg button").forEach((b) => {
     b.addEventListener("click", () => setRate(Number(b.dataset.rate)));
   });
-  $("#repeat-count").addEventListener("change", (e) => {
-    state.repeat = Number(e.target.value);
+  const setRepeat = (n) => {
+    state.repeat = Math.min(Math.max(Math.round(n) || 1, 1), 10);
     store.set("repeat", state.repeat);
+    $("#repeat-count").value = String(state.repeat);
+  };
+  $("#repeat-count").addEventListener("change", (e) => setRepeat(Number(e.target.value)));
+  $("#repeat-minus").addEventListener("click", () => setRepeat(state.repeat - 1));
+  $("#repeat-plus").addEventListener("click", () => setRepeat(state.repeat + 1));
+
+  $("#range-loops").addEventListener("change", (e) => {
+    state.rangeLoops = Math.min(Math.max(Math.round(Number(e.target.value)) || 1, 1), 99);
+    store.set("rangeLoops", state.rangeLoops);
+    state.rangeCycle = 1;
+    e.target.value = String(state.rangeLoops);
+  });
+  $("#range-infinite").addEventListener("change", (e) => {
+    state.rangeInfinite = e.target.checked;
+    store.set("rangeInfinite", state.rangeInfinite);
+    state.rangeCycle = 1;
+  });
+
+  $("#panel-start-btn").addEventListener("click", () => {
+    const idx = panelTargetIdx();
+    state.tapped = idx;
+    setRangeStart(idx);
+    renderSentences();
+  });
+  $("#panel-end-btn").addEventListener("click", () => {
+    const idx = panelTargetIdx();
+    state.tapped = idx;
+    setRangeEnd(idx);
+    renderSentences();
   });
 
   $("#range-clear").addEventListener("click", () => {
     state.range = null;
+    state.rangeCycle = 1;
     renderRangePanel();
     paintSentences();
   });
@@ -733,6 +788,7 @@ function bindControls() {
       mediaPause();
       return;
     }
+    state.rangeCycle = 1;
     if (state.mode === "sentence") {
       let idx = state.currentIdx >= 0 ? state.currentIdx : 0;
       if (state.range &&
@@ -762,12 +818,27 @@ function bindControls() {
     const idx = Math.min(Math.max(base + delta, 0), starts.length - 1);
     if (starts[idx] === undefined) return;
     state.tapped = idx;
+    state.rangeCycle = 1;
     renderSentences();
     if (state.mode === "sentence") playSentence(idx, state.repeat);
     else { mediaSeek(starts[idx]); mediaPlay(); }
   };
   $("#prev-btn").addEventListener("click", () => step(-1));
   $("#next-btn").addEventListener("click", () => step(1));
+  $("#stop-btn").addEventListener("click", () => {
+    const p = state.current;
+    if (!p) return;
+    clearTimeout(player.repeatTimer);
+    state.sentenceJob = null;
+    state.rangeCycle = 1;
+    mediaPause();
+    const starts = startsOf(p);
+    const idx = state.range ? state.range.start : 0;
+    if (starts[idx] !== undefined) mediaSeek(starts[idx]);
+    state.currentIdx = idx;
+    paintSentences();
+    updateTimeLabel(starts[idx] || 0);
+  });
 
   const modal = $("#help-modal");
   const openHelp = () => { modal.hidden = false; $("#help-close").focus(); };
@@ -788,7 +859,9 @@ async function init() {
   state.mode = store.get("mode", "whole");
   state.version = store.get("version", "slow");
   state.rate = store.get("rate", 1);
-  state.repeat = store.get("repeat", 1);
+  state.repeat = Math.min(Math.max(store.get("repeat", 1), 1), 10);
+  state.rangeLoops = Math.min(Math.max(store.get("rangeLoops", 5), 1), 99);
+  state.rangeInfinite = !!store.get("rangeInfinite", false);
 
   bindControls();
   $("#lib-status").textContent = "구절을 불러오는 중이에요.";

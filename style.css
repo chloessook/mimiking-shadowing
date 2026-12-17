@@ -259,28 +259,6 @@ button:focus-visible, select:focus-visible {
 }
 .segmented[hidden] { display: none; }
 
-.repeat-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 36px;
-  padding: 2px 4px 2px 12px;
-  border-radius: 11px;
-  background: #e9e5da;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--ink-soft);
-}
-.repeat-label select {
-  min-height: 30px;
-  padding: 4px 8px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: #fff;
-  font: inherit;
-  font-weight: 600;
-}
-
 .media-box {
   max-width: 560px;
   margin: 4px auto 12px;
@@ -296,29 +274,83 @@ button:focus-visible, select:focus-visible {
 }
 
 .range-panel {
-  display: flex;
-  align-items: center;
-  gap: 12px;
   margin: 0 0 12px;
-  padding: 10px 14px;
+  padding: 12px 14px;
   border-radius: 12px;
   background: var(--panel);
 }
-.range-panel-text { flex: 1; min-width: 0; }
-.range-panel-text strong { display: block; font-size: 14px; margin-bottom: 2px; }
-.range-panel p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--ink-soft); }
-.small-btn {
-  min-height: 36px;
-  padding: 6px 12px;
+.range-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+}
+.range-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 15px;
+}
+.range-icon { flex: none; }
+.range-sub { font-size: 13px; color: var(--ink-soft); }
+.range-clear {
+  margin-left: auto;
+  min-height: 32px;
+  padding: 4px 10px;
   border: 0;
-  border-radius: var(--radius-ctl);
-  background: #fff;
-  font-size: 14px;
+  border-radius: 8px;
+  background: transparent;
+  font-size: 13px;
   font-weight: 700;
   color: var(--red);
   white-space: nowrap;
 }
-.small-btn[hidden] { display: none; }
+.range-clear[hidden] { display: none; }
+.panel-range-btns { margin: 10px 0 4px; }
+.range-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-top: 10px;
+  font-size: 14px;
+  color: #37423f;
+}
+.range-status .val-start { color: var(--teal-dark); }
+.range-status .val-end { color: var(--red); }
+.range-field, .range-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.range-panel input[type="number"] {
+  width: 58px;
+  min-height: 36px;
+  padding: 4px 6px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  font: inherit;
+  font-weight: 600;
+  text-align: center;
+}
+.range-check input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--teal);
+}
+.stepper { display: inline-flex; align-items: center; gap: 6px; }
+.stepper button {
+  width: 38px;
+  min-height: 36px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1;
+}
 
 .sentence-list {
   list-style: none;
@@ -460,8 +492,8 @@ button:focus-visible, select:focus-visible {
   .screen { max-width: 680px; padding-top: 24px; padding-bottom: 40px; }
   .sentence { font-size: 16px; padding: 9px 12px 9px 44px; }
   .sentence::before { top: 11px; }
-  .segmented button, .chip, .small-btn, .range-btns button, .text-btn { min-height: 40px; }
-  .repeat-label { min-height: 40px; }
+  .segmented button, .chip, .range-btns button, .text-btn { min-height: 40px; }
+  .range-panel input[type="number"], .stepper button { min-height: 40px; }
   .play-btn { width: 56px; height: 56px; }
   .round-btn { width: 44px; height: 44px; }
 }
@@ -506,15 +538,16 @@ button:focus-visible, select:focus-visible {
     border-radius: 11px;
     font-size: 15px;
   }
-  .repeat-label { min-height: 44px; padding: 3px 6px 3px 14px; border-radius: 14px; font-size: 15px; }
-  .repeat-label select { min-height: 38px; padding: 6px 10px; border-radius: 12px; }
-
   .media-box { max-width: none; margin-bottom: 14px; }
   .media-box iframe { border-radius: 14px; }
 
-  .range-panel { padding: 12px 14px; border-radius: 14px; margin-bottom: 14px; }
-  .range-panel-text strong, .range-panel p { font-size: 15px; }
-  .small-btn { min-height: 44px; padding: 8px 14px; font-size: 15px; }
+  .range-panel { padding: 14px; border-radius: 14px; margin-bottom: 14px; }
+  .range-title { font-size: 16px; }
+  .range-row { font-size: 15px; gap: 10px 12px; }
+  .range-panel input[type="number"] { min-height: 44px; width: 62px; }
+  .stepper button { width: 44px; min-height: 44px; }
+  .range-clear { min-height: 44px; font-size: 14px; }
+  .range-check input[type="checkbox"] { width: 22px; height: 22px; }
 
   .sentence { font-size: 17px; line-height: 1.65; padding: 11px 12px 11px 44px; border-radius: 12px; }
   .sentence::before { left: 12px; top: 14px; width: 24px; font-size: 13px; }
