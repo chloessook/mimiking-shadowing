@@ -1040,6 +1040,14 @@ async function init() {
   try {
     state.passages = await loadPassages();
     renderLibrary();
+    // 딥링크: ?passage=<구절 id> 또는 ?passage=<유튜브 영상 id>
+    const wanted = new URLSearchParams(location.search).get("passage");
+    if (wanted) {
+      const target =
+        state.passages.find((p) => p.id === wanted) ||
+        state.passages.find((p) => p.youtube_id === wanted);
+      if (target) openPassage(target);
+    }
   } catch (e) {
     state.passages = [];
     $("#card-grid").innerHTML = "";
