@@ -618,100 +618,96 @@ button:focus-visible, select:focus-visible {
   height: 100dvh;
   max-width: 980px;
   margin: 0 auto;
-  padding: 8px 24px 0;
+  padding: 6px 24px 0;
   background: #f5f5f7;
 }
 #practice[hidden] { display: none; }
 .practice-header, .practice-side { flex: none; min-width: 0; }
 
 /* 헤더 */
-.practice-head { display: flex; align-items: flex-start; gap: 14px; }
-.back-btn { flex: none; padding: 4px 0; font-size: 17px; min-height: 36px; }
+.practice-head { display: flex; align-items: flex-start; gap: 10px; }
+.back-btn { flex: none; padding: 2px 0; font-size: 15px; min-height: 30px; }
 .practice-title {
   flex: 1; min-width: 0;
   display: flex; flex-direction: column; align-items: flex-start;
   text-align: left; gap: 1px; padding-top: 2px;
 }
 .practice-title strong {
-  max-width: 100%; font-size: 20px; line-height: 1.25; font-weight: 700;
+  max-width: 100%; font-size: 18px; line-height: 1.25; font-weight: 700;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.practice-title span { font-size: 15px; line-height: 1.4; color: var(--ink-soft); }
+.practice-title span { font-size: 13px; line-height: 1.4; color: var(--ink-soft); }
 .practice-badge {
-  flex: none; margin-top: 3px; padding: 5px 12px; border-radius: 9px;
-  background: #fde8e3; color: #c2410c; font-size: 14px; font-weight: 700;
+  flex: none; margin-top: 1px; padding: 3px 9px; border-radius: 8px;
+  background: #fde8e3; color: #c2410c; font-size: 12px; font-weight: 700;
 }
 .practice-badge[hidden] { display: none; }
 .practice-badge.podcast { background: #e4e0ef; color: #5b4a8a; }
 
-/* 상단 툴바: 한 패널에 두 줄, 좌우 정렬 통일 */
+/* 상단 툴바: 한 줄에 작게, 좁으면 두 줄로 접힘 */
 .toolbar {
   flex: none;
-  margin-top: 10px;
-  padding: 10px 12px;
-  border-radius: 16px;
+  margin-top: 6px;
+  padding: 6px 10px;
+  border-radius: 12px;
   background: #eef0f2;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
 }
 .toolbar-row {
   display: flex;
   align-items: center;
-  gap: 14px;
-  min-height: 40px;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  min-height: 34px;
 }
-#practice .segmented { padding: 3px; border-radius: 12px; background: #e2e4e8; flex: none; }
+#practice .segmented { padding: 2px; border-radius: 10px; background: #e2e4e8; flex: none; }
 #practice .segmented button {
-  min-height: 34px; min-width: 68px; padding: 4px 14px;
-  border-radius: 9px; font-size: 15px;
+  min-height: 30px; min-width: 60px; padding: 3px 10px;
+  border-radius: 8px; font-size: 14px;
 }
 #practice .segmented[hidden] { display: none; }
 .sentence-position {
-  color: var(--ink-soft); font-size: 15px; white-space: nowrap;
+  color: var(--ink-soft); font-size: 13px; white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
-.toolbar-help { margin-left: auto; font-size: 15px; min-height: 40px; padding: 4px 2px; }
-.speed-label { flex: none; font-size: 15px; font-weight: 600; color: #37423f; }
+.toolbar-help { font-size: 13px; min-height: 34px; padding: 2px 2px; }
+.speed-label { flex: none; font-size: 13px; font-weight: 600; color: #37423f; }
 .speed-label:empty { display: none; }
-.toolbar-row .segmented button { min-width: 54px; }
+.toolbar-row #rate-seg button { min-width: 46px; }
 .toolbar-links {
   margin-left: auto;
   display: inline-flex; align-items: center; gap: 8px;
   white-space: nowrap;
 }
-.external-link { color: #37423f; font-size: 15px; text-underline-offset: 3px; }
+.external-link { color: #37423f; font-size: 13px; text-underline-offset: 3px; }
 .external-link[hidden] { display: none; }
 .toolbar-dot { color: var(--ink-soft); }
 .toolbar-links:has(.external-link[hidden]) .toolbar-dot { display: none; }
 .delete-btn {
-  border: 0; background: transparent; padding: 4px 0; min-height: 40px;
-  color: #b3402f; font-size: 15px; text-decoration: underline; text-underline-offset: 3px;
+  border: 0; background: transparent; padding: 2px 0; min-height: 34px;
+  color: #b3402f; font-size: 13px; text-decoration: underline; text-underline-offset: 3px;
 }
-.practice-hint { margin: 0; color: var(--ink-soft); font-size: 13px; line-height: 1.45; }
-.practice-hint[hidden] { display: none; }
 
 /* 영상: 가운데, 높이 제한으로 문장 영역 확보 */
 #practice .media-box {
-  width: min(480px, 100%, 44dvh);
-  max-width: 480px;
-  margin: 6px auto 4px;
+  width: min(420px, 100%, 40dvh);
+  max-width: 420px;
+  margin: 4px auto 2px;
 }
-#practice .media-box iframe { border-radius: 16px; }
-.media-status { margin: 2px 0 6px; color: var(--ink-soft); font-size: 14px; line-height: 1.4; }
+#practice .media-box iframe { border-radius: 12px; }
+.media-status { margin: 1px 0 4px; color: var(--ink-soft); font-size: 12px; line-height: 1.4; }
 .media-status[hidden] { display: none; }
 
 /* 문장 목록: 유일한 스크롤 영역 */
 #practice .sentence-list {
   flex: 1 1 auto; min-height: 0; overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 8px 2px 16px; scroll-padding: 12px 0;
+  padding: 6px 2px 12px; scroll-padding: 10px 0;
 }
 #practice .sentence {
   font-size: 17px; line-height: 1.6;
-  padding: 10px 14px 10px 46px; border-radius: 12px;
+  padding: 8px 12px 8px 44px; border-radius: 10px;
 }
-#practice .sentence::before { left: 14px; top: 13px; width: 22px; font-size: 13px; }
+#practice .sentence::before { left: 12px; top: 11px; width: 22px; font-size: 13px; }
 #practice .sentence.in-range { background: #ececf0; }
 #practice .sentence.range-start { background: #d3efe9; }
 #practice .sentence.range-end { background: #ffe1dc; }
@@ -729,71 +725,84 @@ button:focus-visible, select:focus-visible {
 .sentence-badge.end { background: #c93a30; }
 
 /* 누른 문장 아래: "3번 문장" + 시작/끝 */
-#practice .range-btns { display: flex; align-items: center; gap: 10px; margin: 8px 0 2px; }
-.tapped-label { color: var(--ink-soft); font-size: 14px; }
+#practice .range-btns { display: flex; align-items: center; gap: 8px; margin: 6px 0 2px; }
+.tapped-label { color: var(--ink-soft); font-size: 13px; }
 #practice .range-btns button {
-  min-height: 40px; padding: 6px 20px; border-radius: 10px;
-  font-size: 15px; font-weight: 700; color: #fff;
+  min-height: 34px; padding: 4px 16px; border-radius: 9px;
+  font-size: 14px; font-weight: 700; color: #fff;
 }
 .btn-start { background: #0b7a75; }
 .btn-end { background: #c93a30; }
 
 /* 구간 반복 패널: 재생 바 바로 위, 접기 가능 */
 #practice .range-panel {
-  flex: none; margin: 4px 0; padding: 8px 16px;
-  border-radius: 16px; background: #dde6ec;
+  flex: none; margin: 3px 0; padding: 8px 12px;
+  border-radius: 12px; background: #dde6ec;
 }
-#practice .range-toggle { min-height: 36px; }
-#practice .range-title { font-size: 16px; }
-#practice .range-sub { font-size: 14px; }
-#practice .range-summary { font-size: 14px; font-weight: 400; color: var(--ink-soft); }
+#practice .range-panel.collapsed { padding: 5px 12px; }
+#practice .range-toggle { min-height: 30px; }
+#practice .range-icon, #practice .range-chevron { width: 16px; height: 16px; }
+#practice .range-clear { min-height: 30px; padding: 2px 8px; font-size: 13px; }
+#practice .range-title { font-size: 14px; }
+#practice .range-sub { font-size: 13px; }
+#practice .range-summary { font-size: 13px; font-weight: 400; color: var(--ink-soft); }
 .range-toggle:focus-visible { outline: 2px solid rgba(11, 122, 117, 0.55); outline-offset: 1px; border-radius: 8px; }
-#practice .panel-range-btns { margin: 10px 0 2px; }
+#practice .panel-range-btns { margin: 6px 0 2px; }
 #practice .panel-range-btns button {
-  min-height: 46px; padding: 8px 22px; border-radius: 12px; font-size: 15px;
+  min-height: 34px; padding: 4px 18px; border-radius: 10px; font-size: 14px;
 }
-#practice .range-row { font-size: 15px; margin-top: 12px; }
-#practice .range-panel input[type="number"] { min-height: 44px; width: 60px; font-size: 16px; }
-#practice .stepper button { width: 46px; min-height: 44px; }
+#practice .range-row { font-size: 14px; margin-top: 6px; gap: 6px 10px; }
+#practice .range-panel input[type="number"] { min-height: 34px; width: 54px; font-size: 14px; }
+#practice .stepper input[type="number"] { min-height: 32px; }
+#practice .stepper button { width: 34px; min-height: 32px; font-size: 15px; }
 .whole-panel[hidden] { display: none; }
 .whole-panel.collapsed .range-body { display: none; }
 .whole-panel.collapsed .range-chevron { transform: rotate(-90deg); }
 .playback-row {
-  display: flex; align-items: center; gap: 12px; margin-top: 10px;
-  font-variant-numeric: tabular-nums; color: #37423f; font-size: 14px;
+  display: flex; align-items: center; gap: 10px; margin-top: 6px;
+  font-variant-numeric: tabular-nums; color: #37423f; font-size: 13px;
 }
-.playback-row input[type="range"] { flex: 1; accent-color: #0b7a75; min-height: 32px; }
+.playback-row input[type="range"] { flex: 1; accent-color: #0b7a75; min-height: 28px; }
 
 /* 재생 바 */
 #practice .bar-bottom {
   flex: none; margin: 0 -24px;
-  padding: 4px 12px calc(6px + env(safe-area-inset-bottom));
+  padding: 4px 12px calc(4px + env(safe-area-inset-bottom));
   background: rgba(255, 255, 255, 0.92);
   box-shadow: none;
 }
-#practice .play-btn { width: 60px; height: 60px; font-size: 23px; background: #0b7a75; }
-#practice .round-btn { width: 48px; height: 48px; font-size: 18px; color: #37423f; }
+#practice .play-btn { width: 48px; height: 48px; font-size: 19px; background: #0b7a75; }
+#practice .round-btn { width: 36px; height: 36px; font-size: 16px; color: #37423f; }
 
-/* 모바일: 같은 쌓기, 터치 44px */
+/* 모바일: 같은 쌓기, 주요 컨트롤 터치 40px 이상, 간격은 좁게 */
 @media (max-width: 639px) {
-  #practice { padding: 8px 16px 0; }
+  #practice { padding: 6px 12px 0; }
   .practice-head { gap: 8px; }
-  .back-btn { font-size: 15px; }
-  .practice-title strong { font-size: 17px; }
-  .practice-title span { font-size: 13px; }
-  .practice-badge { font-size: 12px; padding: 4px 9px; }
-  .toolbar { padding: 10px; gap: 6px; }
-  .toolbar-row { gap: 10px; min-height: 44px; flex-wrap: wrap; }
-  #practice .segmented button { min-height: 38px; min-width: 58px; font-size: 15px; padding: 6px 12px; }
-  .sentence-position { font-size: 13px; }
-  .toolbar-help { font-size: 14px; min-height: 44px; }
-  .toolbar-row .segmented button { min-width: 50px; }
-  .external-link, .delete-btn { font-size: 14px; }
-  .delete-btn { min-height: 44px; }
-  #practice .sentence { padding: 10px 12px 10px 42px; }
-  #practice .sentence::before { left: 12px; }
-  #practice .range-btns button { min-height: 44px; }
-  #practice .range-panel { padding: 10px 14px; }
-  .playback-row input[type="range"] { min-height: 44px; }
-  #practice .bar-bottom { margin: 0 -16px; }
+  .back-btn { font-size: 14px; min-height: 40px; }
+  .practice-title strong { font-size: 16px; }
+  .practice-title span { font-size: 12px; }
+  .practice-badge { font-size: 11px; padding: 3px 8px; }
+  .toolbar { padding: 6px 8px; }
+  .toolbar-row { gap: 4px 8px; min-height: 40px; }
+  #practice .segmented button { min-height: 36px; min-width: 54px; font-size: 14px; padding: 4px 10px; }
+  .sentence-position { font-size: 12px; }
+  .toolbar-help { font-size: 13px; min-height: 40px; }
+  .toolbar-row #rate-seg button { min-width: 44px; }
+  .external-link, .delete-btn { font-size: 13px; }
+  .delete-btn { min-height: 40px; }
+  #practice .sentence { padding: 8px 10px 8px 40px; }
+  #practice .sentence::before { left: 10px; }
+  #practice .range-btns button { min-height: 40px; }
+  #practice .range-panel { padding: 8px 10px; }
+  #practice .range-panel.collapsed { padding: 5px 10px; }
+  #practice .range-toggle { min-height: 36px; }
+  #practice .panel-range-btns button { min-height: 40px; }
+  #practice .range-panel input[type="number"] { min-height: 40px; }
+  #practice .stepper input[type="number"] { min-height: 40px; }
+  #practice .stepper button { width: 40px; min-height: 40px; }
+  #practice .range-clear { min-height: 40px; }
+  .playback-row input[type="range"] { min-height: 40px; }
+  #practice .bar-bottom { margin: 0 -12px; padding: 4px 8px calc(4px + env(safe-area-inset-bottom)); }
+  #practice .play-btn { width: 52px; height: 52px; font-size: 21px; }
+  #practice .round-btn { width: 40px; height: 40px; }
 }

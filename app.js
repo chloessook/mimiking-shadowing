@@ -417,15 +417,6 @@ function openPassage(p) {
   badge.hidden = !kindBadge(p);
   badge.classList.toggle("podcast", p.kind === "podcast");
   $("#speed-label").textContent = p.kind === "audio" ? "" : "속도";
-  const hint = $("#practice-hint");
-  if (p.kind === "youtube") {
-    hint.hidden = false;
-    hint.textContent =
-      "문장을 누르면 그 문장부터 영상을 다시 불러와요. 구간 반복과 속도 조절은 영상 안 설정에서 해 주세요.";
-  } else {
-    hint.hidden = true;
-    hint.textContent = "";
-  }
   const ext = $("#external-link");
   if (p.kind === "youtube" && p.youtube_id) {
     ext.href = "https://www.youtube.com/watch?v=" + encodeURIComponent(p.youtube_id);
