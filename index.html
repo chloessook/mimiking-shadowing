@@ -7,7 +7,7 @@
 <title>미미킹 쉐도잉</title>
 <link rel="preconnect" href="https://www.youtube.com">
 <link rel="preconnect" href="https://i.ytimg.com">
-<link rel="stylesheet" href="style.css?v=20261218g">
+<link rel="stylesheet" href="style.css?v=20261218h">
 </head>
 <body>
 
@@ -36,6 +36,7 @@
 
 <!-- 연습 화면 -->
 <main id="practice" class="screen" hidden>
+  <div class="practice-header">
   <header class="practice-head">
     <button id="back-btn" class="text-btn back-btn" type="button">‹ 목록</button>
     <div class="practice-title">
@@ -53,7 +54,9 @@
     <span id="sentence-position" class="sentence-position"></span>
     <button id="help-btn-2" class="text-btn" type="button">사용법</button>
   </div>
+  </div>
 
+  <div class="practice-side">
   <div id="media-box" class="media-box" hidden></div>
   <p id="media-status" class="media-status" role="status" hidden></p>
 
@@ -76,6 +79,7 @@
 
   <div class="delete-row">
     <button id="delete-btn" class="delete-btn" type="button">이 구절 삭제</button>
+  </div>
   </div>
 
   <ol id="sentence-list" class="sentence-list" aria-label="문장 목록"></ol>
@@ -179,6 +183,6 @@
 </div>
 
 <script src="config.js"></script>
-<script src="app.js?v=20261218g"></script>
+<script src="app.js?v=20261218h"></script>
 </body>
 </html>

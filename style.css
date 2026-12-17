@@ -694,3 +694,68 @@ button:focus-visible, select:focus-visible {
   #practice .media-box { width:min(100%,30dvh); }
   .playback-row input[type="range"] { min-height:44px; }
 }
+
+/* ---------- 연습 화면: 데스크탑 2열 (왼쪽 영상, 오른쪽 문장) ---------- */
+.practice-header { min-width: 0; }
+.practice-side { min-width: 0; }
+
+@media (min-width: 1024px) {
+  #practice {
+    display: grid;
+    grid-template-areas:
+      "header header"
+      "side sentences"
+      "panel panel"
+      "transport transport";
+    grid-template-columns: 460px minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+    column-gap: 28px;
+    max-width: 1180px;
+    height: 100dvh;
+    padding: 14px 24px 0;
+  }
+  .practice-header { grid-area: header; }
+  .practice-side {
+    grid-area: side;
+    min-height: 0;
+    overflow-y: auto;
+    padding-bottom: 8px;
+  }
+  #practice .sentence-list {
+    grid-area: sentences;
+    min-height: 0;
+    height: 100%;
+    padding: 10px 4px 18px;
+  }
+  #practice .range-panel, #practice .whole-panel { grid-area: panel; }
+  #practice .bar-bottom { grid-area: transport; }
+  #practice .media-box {
+    width: 100%;
+    max-width: 460px;
+    margin: 14px 0 6px;
+  }
+  #practice .speed-row { flex-wrap: wrap; }
+  #practice .sentence { font-size: 17px; line-height: 1.65; }
+}
+
+/* 태블릿·모바일: 한 열 쌓기, 문장 목록이 남은 높이를 차지 */
+@media (max-width: 1023px) {
+  #practice {
+    display: flex;
+    flex-direction: column;
+    max-width: 760px;
+    height: 100dvh;
+  }
+  .practice-header, .practice-side { flex: none; }
+  .practice-side { min-height: 0; }
+  #practice .media-box {
+    width: min(100%, calc(32vh * 16 / 9));
+    max-width: calc(32vh * 16 / 9);
+    margin: 12px auto 6px;
+  }
+  #practice .sentence-list {
+    flex: 1 1 auto;
+    min-height: 200px;
+    overflow-y: auto;
+  }
+}
