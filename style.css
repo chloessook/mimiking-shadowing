@@ -411,3 +411,15 @@ button:focus-visible, select:focus-visible {
 .modal-head h2 { margin: 0; font-size: 22px; }
 .modal-body h3 { margin: 20px 0 6px; font-size: 16px; }
 .modal-body p { margin: 0; line-height: 1.65; color: #37423f; }
+
+/* ---------- PC 화면: 모바일 크기 그대로 키우지 않는다 ---------- */
+@media (min-width: 900px) {
+  .screen { max-width: 760px; padding-top: 28px; }
+  .lib-head h1 { font-size: 28px; }
+  .passage-card { min-height: 96px; padding: 14px; }
+  .media-box { max-width: 620px; margin-left: auto; margin-right: auto; }
+  .sentence { font-size: 16px; line-height: 1.6; padding: 9px 12px 9px 44px; }
+  .sentence::before { top: 12px; }
+  .play-btn { width: 56px; height: 56px; font-size: 21px; }
+  .segmented button, .chip, .small-btn, .range-btns button { min-height: 40px; }
+}
