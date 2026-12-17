@@ -7,7 +7,7 @@
 <title>미미킹 쉐도잉</title>
 <link rel="preconnect" href="https://www.youtube.com">
 <link rel="preconnect" href="https://i.ytimg.com">
-<link rel="stylesheet" href="style.css?v=20261218f">
+<link rel="stylesheet" href="style.css?v=20261218g">
 </head>
 <body>
 
@@ -36,27 +36,29 @@
 
 <!-- 연습 화면 -->
 <main id="practice" class="screen" hidden>
-  <header class="bar bar-top">
-    <button id="back-btn" class="text-btn" type="button">‹ 목록</button>
+  <header class="practice-head">
+    <button id="back-btn" class="text-btn back-btn" type="button">‹ 목록</button>
     <div class="practice-title">
       <strong id="practice-name"></strong>
       <span id="practice-date"></span>
     </div>
-    <button id="help-btn-2" class="text-btn" type="button">사용법</button>
+    <span id="practice-badge" class="practice-badge" hidden></span>
   </header>
 
-
-
-
-
-  <div class="practice-side">
-  <div id="media-box" class="media-box" hidden></div>
-
-  <div class="controls">
+  <div class="mode-row">
     <div class="segmented" id="mode-seg" role="group" aria-label="연습 방식">
       <button type="button" data-mode="whole">통째로</button>
       <button type="button" data-mode="sentence">문장</button>
     </div>
+    <span id="sentence-position" class="sentence-position"></span>
+    <button id="help-btn-2" class="text-btn" type="button">사용법</button>
+  </div>
+
+  <div id="media-box" class="media-box" hidden></div>
+  <p id="media-status" class="media-status" role="status" hidden></p>
+
+  <div class="speed-row">
+    <span id="speed-label" class="speed-label">속도</span>
     <div class="segmented" id="version-seg" role="group" aria-label="음성 속도 버전" hidden>
       <button type="button" data-version="slow">느린</button>
       <button type="button" data-version="normal">보통</button>
@@ -67,7 +69,13 @@
       <button type="button" data-rate="1">1</button>
       <button type="button" data-rate="1.25">1.25</button>
     </div>
+    <a id="external-link" class="external-link" href="#" target="_blank" rel="noopener noreferrer" hidden>유튜브에서 열기</a>
   </div>
+
+  <p id="practice-hint" class="practice-hint">문장을 누르면 그 문장부터 재생돼요.</p>
+
+  <div class="delete-row">
+    <button id="delete-btn" class="delete-btn" type="button">이 구절 삭제</button>
   </div>
 
   <ol id="sentence-list" class="sentence-list" aria-label="문장 목록"></ol>
@@ -76,7 +84,7 @@
     <div class="range-head">
       <button id="range-toggle" class="range-toggle" type="button" aria-expanded="true" aria-controls="range-body">
       <strong class="range-title">
-        <svg class="range-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>
+        <svg class="range-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>
         문장 구간 반복
       </strong>
       <span class="range-sub">반복할 구간을 정해보세요</span>
@@ -101,11 +109,40 @@
       <span>한 문장씩 몇 번 들을까요?</span>
       <span class="stepper">
         <button id="repeat-minus" type="button" aria-label="한 문장 반복 횟수 줄이기">−</button>
-        <input id="repeat-count" type="number" min="1" max="10" step="1" value="1" inputmode="numeric" aria-label="한 문장 반복 횟수">
+        <input id="repeat-count" type="number" min="1" max="20" step="1" value="1" inputmode="numeric" aria-label="한 문장 반복 횟수">
         <button id="repeat-plus" type="button" aria-label="한 문장 반복 횟수 늘리기">+</button>
       </span>
       <span>번 · 사이에 잠깐 쉬어요</span>
     </div>
+    </div>
+  </section>
+
+  <section id="whole-panel" class="range-panel whole-panel" aria-label="재생바와 구간 반복" hidden>
+    <div class="range-head">
+      <button id="whole-toggle" class="range-toggle" type="button" aria-expanded="true" aria-controls="whole-body">
+        <strong class="range-title">재생바</strong>
+        <span class="range-sub">A·B 구간 반복</span>
+        <svg class="range-chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+    </div>
+    <div id="whole-body" class="range-body">
+      <div class="playback-row">
+        <span id="play-current">0:00</span>
+        <input id="play-slider" type="range" min="0" max="0" step="0.1" value="0" aria-label="재생 위치">
+        <span id="play-total">0:00</span>
+      </div>
+      <div class="range-btns panel-range-btns">
+        <button id="ab-start-btn" class="btn-start" type="button">여기서 시작</button>
+        <button id="ab-end-btn" class="btn-end" type="button">여기서 끝</button>
+      </div>
+      <div class="range-row">
+        <span class="range-status">시작 <strong id="ab-start-val" class="val-start">아직 없음</strong> · 끝 <strong id="ab-end-val" class="val-end">아직 없음</strong></span>
+        <label class="range-field">몇 번 반복할까요?
+          <input id="ab-loops" type="number" min="1" max="99" step="1" value="5" inputmode="numeric" aria-label="구간 반복 횟수"> 번
+        </label>
+        <label class="range-check"><input id="ab-infinite" type="checkbox"> 계속 반복</label>
+        <button id="ab-clear" class="range-clear" type="button" hidden>반복 해제</button>
+      </div>
     </div>
   </section>
 
@@ -114,7 +151,6 @@
     <button id="play-btn" class="play-btn" type="button" aria-label="재생">▶</button>
     <button id="stop-btn" class="round-btn" type="button" aria-label="정지">■</button>
     <button id="next-btn" class="round-btn" type="button" aria-label="다음 문장">⏭</button>
-    <span id="time-label" class="time-label">0:00</span>
   </footer>
 </main>
 
@@ -143,6 +179,6 @@
 </div>
 
 <script src="config.js"></script>
-<script src="app.js?v=20261218f"></script>
+<script src="app.js?v=20261218g"></script>
 </body>
 </html>
