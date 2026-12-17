@@ -655,6 +655,20 @@ function applyRangePanelOpen() {
   renderRangePanel();
 }
 
+function closeRangePanel() {
+  if (!state.rangePanelOpen) return;
+  state.rangePanelOpen = false;
+  store.set("rangePanelOpenA", false);
+  applyRangePanelOpen();
+}
+
+function closeWholePanel() {
+  const panel = $("#whole-panel");
+  if (panel.classList.contains("collapsed")) return;
+  panel.classList.add("collapsed");
+  $("#whole-toggle").setAttribute("aria-expanded", "false");
+}
+
 /* 재생 위치 따라가기 */
 function startTicking() {
   stopTicking();
@@ -927,6 +941,24 @@ function bindControls() {
     const panel = $("#whole-panel");
     const collapsed = panel.classList.toggle("collapsed");
     $("#whole-toggle").setAttribute("aria-expanded", String(!collapsed));
+  });
+
+  // 플로팅 패널: 바깥을 누르거나 Esc를 누르면 접힌다.
+  // 제목 줄을 다시 누르는 토글은 패널 안쪽 클릭이라 여기서 닫히지 않는다.
+  document.addEventListener("click", (e) => {
+    if (state.rangePanelOpen && !e.target.closest("#range-panel")) {
+      closeRangePanel();
+    }
+    const whole = $("#whole-panel");
+    if (!whole.hidden && !whole.classList.contains("collapsed") &&
+        !e.target.closest("#whole-panel")) {
+      closeWholePanel();
+    }
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    closeRangePanel();
+    closeWholePanel();
   });
   const abIdx = () => {
     const sentences = (state.current && state.current.sentences) || [];
