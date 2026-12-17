@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>미미킹 쉐도잉 디자인 시안</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Segoe UI",sans-serif;background:#eceef0;color:#1c2422;padding:32px 16px 64px}
+  .page-head{max-width:980px;margin:0 auto 28px}
+  .page-head h1{font-size:26px;letter-spacing:-.02em}
+  .page-head p{margin-top:8px;color:#55635f;font-size:15px;line-height:1.6}
+  .variant{max-width:980px;margin:0 auto 44px}
+  .variant-label{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+  .variant-label h2{font-size:20px}
+  .variant-label p{color:#55635f;font-size:14px;flex:1;min-width:220px}
+  .pick-btn{border:0;border-radius:999px;background:#0b7a75;color:#fff;font-weight:700;font-size:14px;padding:9px 18px;cursor:pointer}
+  .frame{border:1px solid #d5d9dc;border-radius:18px;overflow:hidden;background:#f5f5f7;box-shadow:0 10px 30px rgba(28,36,34,.10)}
+  .screen{padding:18px 24px 0;display:flex;flex-direction:column;min-height:760px}
+  .head-row{display:flex;align-items:flex-start;gap:14px}
+  .back{color:#0b7a75;font-weight:700;font-size:16px;padding-top:3px;white-space:nowrap}
+  .title-box{flex:1;min-width:0}
+  .title-box h3{font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .meta{color:#6b7672;font-size:14px;margin-top:3px}
+  .badge{background:#fde8e2;color:#c93a30;font-weight:700;font-size:13px;border-radius:999px;padding:4px 12px;white-space:nowrap}
+  .video{width:min(480px,100%);aspect-ratio:16/9;margin:14px auto 6px;border-radius:16px;background:#26302d;color:#fff;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px}
+  .video .play{width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.92);color:#26302d;display:flex;align-items:center;justify-content:center;font-size:24px;padding-left:5px}
+  .video span{font-size:13px;color:#c9d4d0}
+  .sentences{list-style:none;margin-top:12px;flex:1}
+  .sentences li{font-size:17px;line-height:1.6;padding:10px 14px 10px 44px;position:relative;border-radius:12px}
+  .sentences .num{position:absolute;left:14px;top:13px;font-size:13px;font-weight:700;color:#6b7672;width:20px;text-align:right}
+  .s-start{background:#d3efe9}.s-range{background:#ececf0}.s-current{background:#fff0a6}
+  .tag{display:inline-block;vertical-align:2px;margin-left:8px;color:#fff;font-size:12px;font-weight:700;border-radius:999px;padding:1px 9px}
+  .tag-start{background:#0b7a75}.tag-end{background:#c93a30}
+  .panel{border-radius:16px;padding:14px 18px;margin-top:12px}
+  .panel-head{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px}
+  .panel-head .sum{color:#6b7672;font-weight:400;font-size:14px}
+  .panel-head .chev{margin-left:auto;color:#6b7672}
+  .transport{display:flex;align-items:center;justify-content:center;gap:34px;padding:14px 0 18px;font-size:19px;color:#37423f}
+  .transport .main{width:60px;height:60px;border-radius:50%;background:#0b7a75;color:#fff;display:flex;align-items:center;justify-content:center;font-size:23px;padding-left:4px}
+  .seg{display:inline-flex;border-radius:12px;padding:3px}
+  .seg button{border:0;background:transparent;font:inherit;font-weight:600;font-size:15px;color:#55635f;padding:8px 18px;border-radius:9px;cursor:pointer}
+  .seg button.on{background:#fff;color:#1c2422;box-shadow:0 1px 4px rgba(28,36,34,.16)}
+  .pos{color:#6b7672;font-size:15px}
+  .text-btn{border:0;background:none;font:inherit;font-weight:700;color:#0b7a75;cursor:pointer;font-size:15px}
+  .link{color:#37423f;text-decoration:underline;text-underline-offset:3px;font-size:15px;cursor:pointer}
+  .hint{color:#6b7672;font-size:14px}
+
+  /* A 쿠퍼티노+플랫 */
+  .a .toolbar{background:rgba(255,255,255,.72);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(28,36,34,.07);border-radius:16px;padding:10px 14px;margin-top:14px}
+  .a .trow{display:flex;align-items:center;gap:16px}
+  .a .trow+.trow{margin-top:10px;padding-top:10px;border-top:1px solid rgba(28,36,34,.08)}
+  .a .seg{background:#e9e9ec}
+  .a .spacer{flex:1}
+  .a .panel{background:#dde6ec}
+  .a .hint{margin-top:8px}
+
+  /* B 머티리얼3+벤토 */
+  .b{background:#f2f6f4}
+  .b .bento{display:grid;grid-template-columns:1.2fr 1.4fr .8fr;gap:12px;margin-top:14px}
+  .b .card{background:#fff;border-radius:20px;padding:14px 16px;box-shadow:0 2px 8px rgba(11,80,75,.10),0 8px 24px rgba(11,80,75,.06)}
+  .b .card h4{font-size:12px;letter-spacing:.06em;color:#0b7a75;margin-bottom:10px}
+  .b .seg{background:#e2f0ed;width:100%}
+  .b .seg button{flex:1;padding:8px 6px}
+  .b .seg button.on{background:#0b7a75;color:#fff;box-shadow:none}
+  .b .actions{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+  .b .panel{background:#e2f0ed;box-shadow:0 2px 8px rgba(11,80,75,.10)}
+  .b .pos{margin-top:10px;display:block}
+
+  /* C 라이트 글래스모피즘+플랫 */
+  .c{background:#e8efe9}
+  .c .screen{background:radial-gradient(560px 320px at 18% 0%,#cfe6da 0%,transparent 60%),radial-gradient(520px 300px at 88% 12%,#f3e2c8 0%,transparent 55%),#eef2ee}
+  .c .toolbar{background:rgba(255,255,255,.48);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border:1px solid rgba(255,255,255,.75);border-radius:20px;padding:12px 16px;margin-top:14px;box-shadow:0 8px 28px rgba(60,90,80,.12)}
+  .c .trow{display:flex;align-items:center;gap:16px}
+  .c .trow+.trow{margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.65)}
+  .c .seg{background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.7)}
+  .c .spacer{flex:1}
+  .c .panel{background:rgba(255,255,255,.5);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.75);box-shadow:0 8px 28px rgba(60,90,80,.12)}
+  .c .hint{margin-top:8px}
+  @media(max-width:700px){.b .bento{grid-template-columns:1fr}.screen{padding:14px 14px 0}.seg button{padding:8px 12px}}
+</style>
+</head>
+<body>
+<header class="page-head">
+  <h1>미미킹 쉐도잉 디자인 시안</h1>
+  <p>같은 연습 화면을 세 가지 스타일로 만들었어요. 상단 메뉴 묶는 방식이 서로 달라요. 마음에 드는 시안을 골라주세요. 긴 문장 읽기에 피로한 뉴모피즘·네오브루탈리즘·스큐어모피즘은 뺐어요.</p>
+</header>
+
+<!-- A -->
+<section class="variant" id="variant-a">
+  <div class="variant-label"><h2>A. 쿠퍼티노 + 플랫</h2><p>반투명 블러 도구 모음에 얇은 구분선. iOS 앱처럼 가볍고 문장이 주인공이에요.</p><button class="pick-btn">A 선택</button></div>
+  <div class="frame a"><div class="screen">
+    <div class="head-row"><span class="back">‹ 목록</span><div class="title-box"><h3>Day 441) 국내 최초 중상급자 영어 구사자 회화 컨텐츠!</h3><p class="meta">2026년 12월 17일 · 문장 101개 · 11:03 · 원본 영상</p></div><span class="badge">유튜브</span></div>
+    <div class="toolbar">
+      <div class="trow"><span class="seg"><button>통째로</button><button class="on">문장</button></span><span class="pos">101문장 중 3번 재생 중</span><span class="spacer"></span><button class="text-btn">사용법</button></div>
+      <div class="trow"><span class="pos">속도</span><span class="seg"><button>0.5</button><button>0.75</button><button class="on">1</button><button>1.25</button></span><span class="spacer"></span><span class="link">유튜브에서 열기</span><span class="link">이 구절 삭제</span></div>
+    </div>
+    <div class="video"><div class="play">▶</div><span>Day 441 영상</span></div>
+    <ul class="sentences">
+      <li class="s-start"><span class="num">1</span>If you've spent more than an hour per day on the internet since 2022, you might have noticed something strange.<span class="tag tag-start">시작</span></li>
+      <li class="s-range"><span class="num">2</span>No matter where you go, somebody is talking about a crisis, epidemic, or how we've reached the end.</li>
+      <li class="s-current"><span class="num">3</span>There was a time on social media where it felt like positive content got the most clicks and views.<span class="tag tag-end">끝</span></li>
+    </ul>
+    <div class="panel"><div class="panel-head">🔁 문장 구간 반복 <span class="sum">1번부터 3번 문장까지 5번 반복</span><span class="chev">›</span></div></div>
+    <div class="transport"><span>⏮</span><span class="main">▶</span><span>■</span><span>⏭</span></div>
+  </div></div>
+</section>
+
+<!-- B -->
+<section class="variant" id="variant-b">
+  <div class="variant-label"><h2>B. 머티리얼 3 + 벤토 그리드</h2><p>상단 메뉴를 카드 세 장으로 나눠 구분이 가장 또렷해요. 그림자로 층이 보여요.</p><button class="pick-btn">B 선택</button></div>
+  <div class="frame b"><div class="screen">
+    <div class="head-row"><span class="back">‹ 목록</span><div class="title-box"><h3>Day 441) 국내 최초 중상급자 영어 구사자 회화 컨텐츠!</h3><p class="meta">2026년 12월 17일 · 문장 101개 · 11:03 · 원본 영상</p></div><span class="badge">유튜브</span></div>
+    <div class="bento">
+      <div class="card"><h4>연습 방식</h4><span class="seg"><button>통째로</button><button class="on">문장</button></span><span class="pos">101문장 중 3번 재생 중</span></div>
+      <div class="card"><h4>속도</h4><span class="seg"><button>0.5</button><button>0.75</button><button class="on">1</button><button>1.25</button></span><span class="pos">문장을 누르면 그 문장부터 재생돼요</span></div>
+      <div class="card"><h4>더보기</h4><div class="actions"><button class="text-btn">사용법</button><span class="link">유튜브에서 열기</span><span class="link">이 구절 삭제</span></div></div>
+    </div>
+    <div class="video"><div class="play">▶</div><span>Day 441 영상</span></div>
+    <ul class="sentences">
+      <li class="s-start"><span class="num">1</span>If you've spent more than an hour per day on the internet since 2022, you might have noticed something strange.<span class="tag tag-start">시작</span></li>
+      <li class="s-range"><span class="num">2</span>No matter where you go, somebody is talking about a crisis, epidemic, or how we've reached the end.</li>
+      <li class="s-current"><span class="num">3</span>There was a time on social media where it felt like positive content got the most clicks and views.<span class="tag tag-end">끝</span></li>
+    </ul>
+    <div class="panel"><div class="panel-head">🔁 문장 구간 반복 <span class="sum">1번부터 3번 문장까지 5번 반복</span><span class="chev">›</span></div></div>
+    <div class="transport"><span>⏮</span><span class="main">▶</span><span>■</span><span>⏭</span></div>
+  </div></div>
+</section>
+
+<!-- C -->
+<section class="variant" id="variant-c">
+  <div class="variant-label"><h2>C. 라이트 글래스모피즘 + 플랫</h2><p>연한 색 배경 위에 불투명 유리 질감 도구 모음. 부드럽지만 글자는 또렷하게 유지했어요.</p><button class="pick-btn">C 선택</button></div>
+  <div class="frame c"><div class="screen">
+    <div class="head-row"><span class="back">‹ 목록</span><div class="title-box"><h3>Day 441) 국내 최초 중상급자 영어 구사자 회화 컨텐츠!</h3><p class="meta">2026년 12월 17일 · 문장 101개 · 11:03 · 원본 영상</p></div><span class="badge">유튜브</span></div>
+    <div class="toolbar">
+      <div class="trow"><span class="seg"><button>통째로</button><button class="on">문장</button></span><span class="pos">101문장 중 3번 재생 중</span><span class="spacer"></span><button class="text-btn">사용법</button></div>
+      <div class="trow"><span class="pos">속도</span><span class="seg"><button>0.5</button><button>0.75</button><button class="on">1</button><button>1.25</button></span><span class="spacer"></span><span class="link">유튜브에서 열기</span><span class="link">이 구절 삭제</span></div>
+    </div>
+    <div class="video"><div class="play">▶</div><span>Day 441 영상</span></div>
+    <ul class="sentences">
+      <li class="s-start"><span class="num">1</span>If you've spent more than an hour per day on the internet since 2022, you might have noticed something strange.<span class="tag tag-start">시작</span></li>
+      <li class="s-range"><span class="num">2</span>No matter where you go, somebody is talking about a crisis, epidemic, or how we've reached the end.</li>
+      <li class="s-current"><span class="num">3</span>There was a time on social media where it felt like positive content got the most clicks and views.<span class="tag tag-end">끝</span></li>
+    </ul>
+    <div class="panel"><div class="panel-head">🔁 문장 구간 반복 <span class="sum">1번부터 3번 문장까지 5번 반복</span><span class="chev">›</span></div></div>
+    <div class="transport"><span>⏮</span><span class="main">▶</span><span>■</span><span>⏭</span></div>
+  </div></div>
+</section>
+</body>
+</html>
