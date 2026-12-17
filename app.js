@@ -474,6 +474,8 @@ function paintSentences() {
     li.classList.toggle("current", idx === state.currentIdx);
     li.classList.toggle("in-range",
       !!state.range && idx >= state.range.start && idx <= state.range.end);
+    li.classList.toggle("range-start", !!state.range && idx === state.range.start);
+    li.classList.toggle("range-end", !!state.range && idx === state.range.end);
   });
 }
 

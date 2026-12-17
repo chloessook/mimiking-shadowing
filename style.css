@@ -348,8 +348,10 @@ button:focus-visible, select:focus-visible {
   color: var(--ink-soft);
 }
 .sentence.current { background: var(--highlight); }
-.sentence.in-range { box-shadow: inset 0 0 0 2px var(--teal); }
-.sentence.current.in-range { box-shadow: inset 0 0 0 2px var(--teal); }
+.sentence.in-range { background: var(--teal-soft); }
+.sentence.current.in-range { background: var(--highlight); }
+.sentence.range-start { box-shadow: inset 0 0 0 2px var(--teal); }
+.sentence.range-end { box-shadow: inset 0 0 0 2px var(--red); }
 
 .range-btns {
   display: flex;
