@@ -380,10 +380,13 @@ button:focus-visible, select:focus-visible {
   color: var(--ink-soft);
 }
 .sentence.current { background: var(--highlight); }
-.sentence.in-range { background: #eef4f2; }
-.sentence.range-start { background: #c9e6df; }
-.sentence.range-end { background: #f6d5cf; }
+.sentence.in-range { background: #e4f0eb; border-radius: 0; }
+.sentence.range-start { border-radius: 14px 14px 0 0; }
+.sentence.range-end { border-radius: 0 0 14px 14px; }
+.sentence.range-start.range-end { border-radius: 14px; }
 .sentence.current { background: var(--highlight); }
+.sentence.in-range.current { background: #b9dccf; }
+.sentence.range-start, .sentence.range-end { padding-right: 64px; }
 .sentence.range-start::after, .sentence.range-end::after {
   position: absolute;
   top: 8px;
