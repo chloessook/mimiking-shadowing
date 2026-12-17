@@ -1,0 +1,788 @@
+"use strict";
+
+/* 미미킹 쉐도잉 (GitHub Pages + Supabase)
+   데이터는 Supabase shadowing_passages 테이블에서 읽는다.
+   ?demo=1 이면 내장 샘플로 화면만 확인한다. */
+
+const $ = (sel) => document.querySelector(sel);
+
+const DEMO_PASSAGES = [
+  {
+    id: "demo-audio",
+    title: "샘플 구절 (음성)",
+    date: "2026-12-17",
+    kind: "audio",
+    sentences: [
+      "This is a sample passage for checking the screen.",
+      "Tap a sentence and it plays from there.",
+      "In sentence mode, one sentence repeats with a pause.",
+      "Set a start and an end to loop a range."
+    ],
+    versions: {
+      slow: {
+        url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3",
+        duration: 372,
+        starts: [0, 12, 24, 36]
+      },
+      normal: {
+        url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3",
+        duration: 372,
+        starts: [0, 9, 18, 27]
+      }
+    },
+    youtube_id: null,
+    audio_url: null
+  },
+  {
+    id: "demo-youtube",
+    title: "Day 441 업글영어 (샘플)",
+    date: "2026-12-16",
+    kind: "youtube",
+    sentences: [
+      "Sample sentence one.",
+      "Sample sentence two.",
+      "Sample sentence three."
+    ],
+    versions: { normal: { starts: [0, 6, 12] } },
+    youtube_id: "qvfN4A0JtZk",
+    audio_url: null
+  }
+];
+
+const state = {
+  passages: [],
+  filter: "all",
+  current: null,          // 열린 구절
+  mode: "whole",          // whole | sentence
+  version: "slow",        // audio: slow | normal
+  rate: 1,                // youtube/podcast 속도
+  repeat: 1,              // 한 문장 반복 횟수
+  range: null,            // {start, end} 문장 번호(0부터)
+  tapped: -1,             // 시작/끝 버튼이 열린 문장
+  currentIdx: -1,
+  playing: false,
+  sentenceJob: null       // {idx, left} 문장 반복 진행 상태
+};
+
+const store = {
+  get(key, fallback) {
+    try {
+      const v = localStorage.getItem("mimiking." + key);
+      return v === null ? fallback : JSON.parse(v);
+    } catch (e) { return fallback; }
+  },
+  set(key, value) {
+    try { localStorage.setItem("mimiking." + key, JSON.stringify(value)); } catch (e) {}
+  }
+};
+
+/* ---------- 데이터 불러오기 ---------- */
+
+async function loadPassages() {
+  const params = new URLSearchParams(location.search);
+  if (params.get("demo") === "1") return DEMO_PASSAGES;
+
+  const cfg = window.APP_CONFIG || {};
+  if (!cfg.supabaseUrl || !cfg.supabasePublishableKey ||
+      cfg.supabasePublishableKey === "REPLACE_WITH_PUBLISHABLE_KEY") {
+    throw new Error("not-configured");
+  }
+  const url = cfg.supabaseUrl.replace(/\/$/, "") +
+    "/rest/v1/shadowing_passages?select=*&order=date.desc,created_at.desc";
+  const res = await fetch(url, {
+    headers: {
+      apikey: cfg.supabasePublishableKey,
+      Authorization: "Bearer " + cfg.supabasePublishableKey
+    }
+  });
+  if (!res.ok) throw new Error("http-" + res.status);
+  const rows = await res.json();
+  return Array.isArray(rows) ? rows : [];
+}
+
+/* ---------- 목록 화면 ---------- */
+
+function kindBadge(p) {
+  if (p.kind === "youtube") return "유튜브";
+  if (p.kind === "podcast") return "팟캐스트";
+  return "";
+}
+
+function renderLibrary() {
+  const grid = $("#card-grid");
+  const status = $("#lib-status");
+  grid.innerHTML = "";
+
+  document.querySelectorAll("#filter-chips .chip").forEach((chip) => {
+    chip.setAttribute("aria-pressed",
+      chip.dataset.filter === state.filter ? "true" : "false");
+  });
+
+  const shown = state.passages.filter(
+    (p) => state.filter === "all" || p.kind === state.filter);
+
+  if (state.passages.length === 0) {
+    status.textContent = "아직 구절이 없어요. Muse에게 책 구절을 주면 음성을 만들어 여기에 넣어줘요.";
+    return;
+  }
+  if (shown.length === 0) {
+    status.textContent = "이 종류의 구절은 아직 없어요.";
+    return;
+  }
+  status.textContent = "";
+
+  shown.forEach((p, i) => {
+    const card = document.createElement("button");
+    card.type = "button";
+    const featured = i === 0 && state.filter === "all";
+    card.className = "passage-card" +
+      (featured ? " featured" : " tone-" + ((i - 1 + 4) % 4));
+
+    if (featured) {
+      const kicker = document.createElement("span");
+      kicker.className = "card-kicker";
+      kicker.textContent = "가장 최근 구절";
+      card.appendChild(kicker);
+    }
+    const title = document.createElement("span");
+    title.className = "card-title";
+    title.textContent = p.title || "제목 없음";
+    card.appendChild(title);
+
+    const date = document.createElement("span");
+    date.className = "card-date";
+    date.textContent = p.date || "";
+    card.appendChild(date);
+
+    const meta = document.createElement("span");
+    meta.className = "card-meta";
+    const badge = kindBadge(p);
+    if (badge) {
+      const b = document.createElement("span");
+      b.className = "badge";
+      b.textContent = badge;
+      meta.appendChild(b);
+    }
+    const count = document.createElement("span");
+    count.className = "card-count";
+    count.textContent = "문장 " + ((p.sentences || []).length) + "개";
+    meta.appendChild(count);
+    card.appendChild(meta);
+
+    card.addEventListener("click", () => openPassage(p));
+    grid.appendChild(card);
+  });
+
+  const lastId = store.get("lastPassageId", null);
+  const last = state.passages.find((p) => p.id === lastId);
+  const cont = $("#continue-btn");
+  if (last) {
+    cont.hidden = false;
+    cont.textContent = "이어서 연습: " + (last.title || "제목 없음");
+    cont.onclick = () => openPassage(last);
+  } else {
+    cont.hidden = true;
+  }
+}
+
+/* ---------- 재생 엔진 ----------
+   audio/podcast는 Audio 요소, youtube는 iframe + IFrame API.
+   URL이 바뀔 때마다 Audio 요소를 새로 만든다(오래된 src가 남는 문제 방지). */
+
+const player = {
+  audio: null,
+  audioUrl: null,
+  yt: null,            // YT.Player
+  ytReady: false,
+  ytQueue: [],         // API 준비 전 명령
+  tickTimer: null,
+  repeatTimer: null
+};
+
+function startsOf(p) {
+  if (!p) return [];
+  const v = p.versions || {};
+  if (p.kind === "audio") {
+    const ver = v[state.version] || v.normal || v.slow || {};
+    return ver.starts || [];
+  }
+  if (v.normal && v.normal.starts) return v.normal.starts;
+  return p.starts || [];
+}
+
+function durationOf(p) {
+  const v = (p && p.versions) || {};
+  if (p.kind === "audio") {
+    const ver = v[state.version] || v.normal || v.slow || {};
+    return ver.duration || (player.audio ? player.audio.duration : 0) || 0;
+  }
+  if (p.kind === "podcast") {
+    return (v.normal && v.normal.duration) ||
+      (player.audio ? player.audio.duration : 0) || 0;
+  }
+  if (player.ytReady && player.yt.getDuration) return player.yt.getDuration() || 0;
+  return (v.normal && v.normal.duration) || 0;
+}
+
+function sentenceEnd(p, idx) {
+  const starts = startsOf(p);
+  if (idx + 1 < starts.length) return starts[idx + 1];
+  const d = durationOf(p);
+  return d > 0 ? d : (starts[idx] || 0) + 10;
+}
+
+function makeAudio(url) {
+  stopAudio();
+  const a = new Audio();
+  a.preload = "auto";
+  a.src = url;
+  a.playbackRate = state.current && state.current.kind === "podcast" ? state.rate : 1;
+  a.addEventListener("play", () => setPlaying(true));
+  a.addEventListener("pause", () => setPlaying(false));
+  a.addEventListener("ended", () => setPlaying(false));
+  player.audio = a;
+  player.audioUrl = url;
+  return a;
+}
+
+function stopAudio() {
+  if (player.audio) {
+    player.audio.pause();
+    player.audio.removeAttribute("src");
+    player.audio.load();
+    player.audio = null;
+    player.audioUrl = null;
+  }
+}
+
+function mediaTime() {
+  const p = state.current;
+  if (!p) return 0;
+  if (p.kind === "youtube") {
+    return player.ytReady && player.yt.getCurrentTime
+      ? player.yt.getCurrentTime() || 0 : 0;
+  }
+  return player.audio ? player.audio.currentTime || 0 : 0;
+}
+
+function mediaSeek(t) {
+  const p = state.current;
+  if (!p) return;
+  if (p.kind === "youtube") {
+    ytCommand((yt) => yt.seekTo(t, true));
+  } else if (player.audio) {
+    try { player.audio.currentTime = t; } catch (e) {}
+  }
+}
+
+function mediaPlay() {
+  const p = state.current;
+  if (!p) return;
+  if (p.kind === "youtube") {
+    ytCommand((yt) => yt.playVideo());
+    setPlaying(true);
+  } else if (player.audio) {
+    player.audio.play().catch(() => {});
+  }
+}
+
+function mediaPause() {
+  const p = state.current;
+  if (!p) return;
+  if (p.kind === "youtube") {
+    if (player.ytReady) player.yt.pauseVideo();
+    setPlaying(false);
+  } else if (player.audio) {
+    player.audio.pause();
+  }
+}
+
+function haltAll() {
+  clearTimeout(player.repeatTimer);
+  state.sentenceJob = null;
+  stopTicking();
+  stopAudio();
+  if (player.ytReady && player.yt.pauseVideo) {
+    try { player.yt.pauseVideo(); } catch (e) {}
+  }
+  setPlaying(false);
+}
+
+/* 유튜브 IFrame API: 필요할 때만 불러온다(문장 이동, 속도, 재생 버튼).
+   처음 열 때는 평범한 임베드 그대로 둔다. */
+let ytApiLoading = false;
+function ensureYtApi() {
+  if (player.ytReady || ytApiLoading) return;
+  ytApiLoading = true;
+  window.onYouTubeIframeAPIReady = () => {
+    player.yt = new window.YT.Player("yt-frame", {
+      events: {
+        onReady: () => {
+          player.ytReady = true;
+          if (state.rate !== 1) player.yt.setPlaybackRate(state.rate);
+          const queue = player.ytQueue.splice(0);
+          queue.forEach((fn) => fn(player.yt));
+        },
+        onStateChange: (e) => {
+          if (e.data === window.YT.PlayerState.PLAYING) setPlaying(true);
+          if (e.data === window.YT.PlayerState.PAUSED ||
+              e.data === window.YT.PlayerState.ENDED) setPlaying(false);
+        }
+      }
+    });
+  };
+  const script = document.createElement("script");
+  script.src = "https://www.youtube.com/iframe_api";
+  document.head.appendChild(script);
+}
+
+function ytCommand(fn) {
+  if (player.ytReady) fn(player.yt);
+  else {
+    player.ytQueue.push(fn);
+    ensureYtApi();
+  }
+}
+
+/* ---------- 연습 화면 ---------- */
+
+function openPassage(p) {
+  haltAll();
+  state.current = p;
+  state.range = null;
+  state.tapped = -1;
+  state.currentIdx = -1;
+  state.sentenceJob = null;
+  store.set("lastPassageId", p.id);
+
+  $("#library").hidden = true;
+  $("#practice").hidden = false;
+  window.scrollTo(0, 0);
+
+  $("#practice-name").textContent = p.title || "제목 없음";
+  $("#practice-date").textContent = p.date || "";
+
+  $("#version-seg").hidden = p.kind !== "audio";
+  $("#rate-seg").hidden = p.kind === "audio";
+  syncControls();
+
+  const mediaBox = $("#media-box");
+  mediaBox.innerHTML = "";
+  if (p.kind === "youtube" && p.youtube_id) {
+    mediaBox.hidden = false;
+    const iframe = document.createElement("iframe");
+    iframe.id = "yt-frame";
+    // enablejsapi는 문장 이동과 속도 조절에 필요하다
+    iframe.src = "https://www.youtube.com/embed/" +
+      encodeURIComponent(p.youtube_id) +
+      "?playsinline=1&rel=0&controls=1&enablejsapi=1&origin=" +
+      encodeURIComponent(location.origin);
+    iframe.allow =
+      "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";
+    iframe.setAttribute("allowfullscreen", "");
+    iframe.referrerPolicy = "strict-origin-when-cross-origin";
+    iframe.title = p.title || "유튜브 영상";
+    mediaBox.appendChild(iframe);
+    player.yt = null;
+    player.ytReady = false;
+    player.ytQueue = [];
+    ytApiLoading = false;
+  } else {
+    mediaBox.hidden = true;
+    const url = p.kind === "podcast"
+      ? p.audio_url
+      : ((p.versions || {})[state.version] || {}).url ||
+        ((p.versions || {}).normal || {}).url ||
+        ((p.versions || {}).slow || {}).url;
+    if (url) makeAudio(url);
+  }
+
+  renderSentences();
+  renderRangePanel();
+  updateTimeLabel(0);
+  startTicking();
+}
+
+function closePassage() {
+  haltAll();
+  state.current = null;
+  $("#practice").hidden = true;
+  $("#library").hidden = false;
+  $("#media-box").innerHTML = "";
+  player.yt = null;
+  player.ytReady = false;
+  player.ytQueue = [];
+  ytApiLoading = false;
+  renderLibrary();
+}
+
+function renderSentences() {
+  const list = $("#sentence-list");
+  list.innerHTML = "";
+  const sentences = (state.current && state.current.sentences) || [];
+  sentences.forEach((text, idx) => {
+    const li = document.createElement("li");
+    li.className = "sentence";
+    li.dataset.idx = String(idx);
+    li.tabIndex = 0;
+    li.setAttribute("role", "button");
+    li.setAttribute("aria-label", (idx + 1) + "번 문장");
+
+    const span = document.createElement("span");
+    span.textContent = text;
+    li.appendChild(span);
+
+    if (idx === state.tapped) {
+      const btns = document.createElement("div");
+      btns.className = "range-btns";
+      const startBtn = document.createElement("button");
+      startBtn.type = "button";
+      startBtn.className = "btn-start";
+      startBtn.textContent = "시작";
+      startBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        setRangeStart(idx);
+      });
+      const endBtn = document.createElement("button");
+      endBtn.type = "button";
+      endBtn.className = "btn-end";
+      endBtn.textContent = "끝";
+      endBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        setRangeEnd(idx);
+      });
+      btns.appendChild(startBtn);
+      btns.appendChild(endBtn);
+      li.appendChild(btns);
+    }
+
+    li.addEventListener("click", () => tapSentence(idx));
+    li.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        tapSentence(idx);
+      }
+    });
+    list.appendChild(li);
+  });
+  paintSentences();
+}
+
+function paintSentences() {
+  document.querySelectorAll("#sentence-list .sentence").forEach((li) => {
+    const idx = Number(li.dataset.idx);
+    li.classList.toggle("current", idx === state.currentIdx);
+    li.classList.toggle("in-range",
+      !!state.range && idx >= state.range.start && idx <= state.range.end);
+  });
+}
+
+function tapSentence(idx) {
+  const p = state.current;
+  if (!p) return;
+  const starts = startsOf(p);
+  state.tapped = idx;
+  renderSentences();
+  if (starts[idx] === undefined) return;
+
+  if (state.mode === "sentence") {
+    playSentence(idx, state.repeat);
+  } else {
+    clearTimeout(player.repeatTimer);
+    state.sentenceJob = null;
+    mediaSeek(starts[idx]);
+    mediaPlay();
+  }
+}
+
+function playSentence(idx, times) {
+  const p = state.current;
+  const starts = startsOf(p);
+  if (starts[idx] === undefined) return;
+  clearTimeout(player.repeatTimer);
+  state.sentenceJob = { idx: idx, left: times };
+  state.currentIdx = idx;
+  paintSentences();
+  mediaSeek(starts[idx]);
+  mediaPlay();
+}
+
+/* 구간 반복 */
+function setRangeStart(idx) {
+  const end = state.range && state.range.end >= idx ? state.range.end : idx;
+  state.range = { start: idx, end: end };
+  renderRangePanel();
+  paintSentences();
+}
+function setRangeEnd(idx) {
+  const start = state.range && state.range.start <= idx ? state.range.start : idx;
+  state.range = { start: start, end: idx };
+  renderRangePanel();
+  paintSentences();
+}
+function renderRangePanel() {
+  const text = $("#range-text");
+  const clear = $("#range-clear");
+  if (state.range) {
+    text.textContent = (state.range.start + 1) + "번부터 " +
+      (state.range.end + 1) + "번 문장까지 반복";
+    clear.hidden = false;
+  } else {
+    text.textContent = "문장을 누르면 시작과 끝을 정할 수 있어요.";
+    clear.hidden = true;
+  }
+}
+
+/* 재생 위치 따라가기 */
+function startTicking() {
+  stopTicking();
+  player.tickTimer = setInterval(tick, 200);
+}
+function stopTicking() {
+  if (player.tickTimer) clearInterval(player.tickTimer);
+  player.tickTimer = null;
+}
+
+function tick() {
+  const p = state.current;
+  if (!p) return;
+  const t = mediaTime();
+  updateTimeLabel(t);
+  if (!state.playing) return;
+
+  const starts = startsOf(p);
+  if (starts.length === 0) return;
+
+  // 문장 모드: 문장이 끝나면 멈추고, 반복이 남았으면 쉬었다가 다시
+  if (state.mode === "sentence" && state.sentenceJob) {
+    const job = state.sentenceJob;
+    if (t >= sentenceEnd(p, job.idx) - 0.05) {
+      mediaPause();
+      job.left -= 1;
+      if (job.left > 0) {
+        const len = sentenceEnd(p, job.idx) - (starts[job.idx] || 0);
+        const pauseMs = Math.min(Math.max(len, 1), 3) * 1000;
+        player.repeatTimer = setTimeout(() => {
+          if (state.sentenceJob === job) {
+            mediaSeek(starts[job.idx]);
+            mediaPlay();
+          }
+        }, pauseMs);
+      } else {
+        state.sentenceJob = null;
+      }
+    }
+    return;
+  }
+
+  // 통째로: 구간 반복
+  if (state.mode === "whole" && state.range) {
+    if (t >= sentenceEnd(p, state.range.end) - 0.05) {
+      mediaSeek(starts[state.range.start] || 0);
+    }
+  }
+
+  let idx = -1;
+  for (let i = 0; i < starts.length; i++) {
+    if (t >= starts[i]) idx = i;
+    else break;
+  }
+  if (idx !== state.currentIdx) {
+    state.currentIdx = idx;
+    paintSentences();
+    if (idx >= 0) {
+      const el = document.querySelector(
+        '#sentence-list .sentence[data-idx="' + idx + '"]');
+      if (el) el.scrollIntoView({ block: "center", behavior: "smooth" });
+    }
+  }
+}
+
+function updateTimeLabel(t) {
+  const m = Math.floor(t / 60);
+  const s = Math.floor(t % 60);
+  $("#time-label").textContent = m + ":" + String(s).padStart(2, "0");
+}
+
+function setPlaying(on) {
+  state.playing = on;
+  const btn = $("#play-btn");
+  btn.textContent = on ? "⏸" : "▶";
+  btn.setAttribute("aria-label", on ? "일시정지" : "재생");
+}
+
+/* ---------- 컨트롤 ---------- */
+
+function syncControls() {
+  document.querySelectorAll("#mode-seg button").forEach((b) => {
+    b.setAttribute("aria-pressed", b.dataset.mode === state.mode ? "true" : "false");
+  });
+  document.querySelectorAll("#version-seg button").forEach((b) => {
+    b.setAttribute("aria-pressed", b.dataset.version === state.version ? "true" : "false");
+  });
+  document.querySelectorAll("#rate-seg button").forEach((b) => {
+    b.setAttribute("aria-pressed",
+      Number(b.dataset.rate) === state.rate ? "true" : "false");
+  });
+  $("#repeat-wrap").hidden = state.mode !== "sentence";
+  $("#repeat-count").value = String(state.repeat);
+}
+
+function switchVersion(next) {
+  const p = state.current;
+  if (!p || p.kind !== "audio" || next === state.version) {
+    state.version = next;
+    store.set("version", next);
+    syncControls();
+    return;
+  }
+  // 지금 문장과 그 문장 안에서의 위치 비율을 유지한다
+  const oldStarts = startsOf(p);
+  const t = mediaTime();
+  let idx = 0;
+  for (let i = 0; i < oldStarts.length; i++) {
+    if (t >= oldStarts[i]) idx = i;
+  }
+  const oldLen = Math.max(sentenceEnd(p, idx) - (oldStarts[idx] || 0), 0.1);
+  const ratio = Math.min(Math.max((t - (oldStarts[idx] || 0)) / oldLen, 0), 1);
+  const wasPlaying = state.playing;
+
+  state.version = next;
+  store.set("version", next);
+  syncControls();
+
+  const ver = (p.versions || {})[next] || {};
+  if (!ver.url) return;
+  makeAudio(ver.url);
+  const newStarts = startsOf(p);
+  const newLen = Math.max(sentenceEnd(p, idx) - (newStarts[idx] || 0), 0.1);
+  const seekTo = (newStarts[idx] || 0) + ratio * newLen;
+  const apply = () => { mediaSeek(seekTo); if (wasPlaying) mediaPlay(); };
+  if (player.audio.readyState >= 1) apply();
+  else player.audio.addEventListener("loadedmetadata", apply, { once: true });
+}
+
+function setRate(rate) {
+  state.rate = rate;
+  store.set("rate", rate);
+  syncControls();
+  const p = state.current;
+  if (!p) return;
+  if (p.kind === "youtube") ytCommand((yt) => yt.setPlaybackRate(rate));
+  else if (p.kind === "podcast" && player.audio) player.audio.playbackRate = rate;
+}
+
+function bindControls() {
+  document.querySelectorAll("#filter-chips .chip").forEach((chip) => {
+    chip.addEventListener("click", () => {
+      state.filter = chip.dataset.filter;
+      store.set("filter", state.filter);
+      renderLibrary();
+    });
+  });
+
+  $("#back-btn").addEventListener("click", closePassage);
+
+  document.querySelectorAll("#mode-seg button").forEach((b) => {
+    b.addEventListener("click", () => {
+      state.mode = b.dataset.mode;
+      store.set("mode", state.mode);
+      clearTimeout(player.repeatTimer);
+      state.sentenceJob = null;
+      syncControls();
+    });
+  });
+  document.querySelectorAll("#version-seg button").forEach((b) => {
+    b.addEventListener("click", () => switchVersion(b.dataset.version));
+  });
+  document.querySelectorAll("#rate-seg button").forEach((b) => {
+    b.addEventListener("click", () => setRate(Number(b.dataset.rate)));
+  });
+  $("#repeat-count").addEventListener("change", (e) => {
+    state.repeat = Number(e.target.value);
+    store.set("repeat", state.repeat);
+  });
+
+  $("#range-clear").addEventListener("click", () => {
+    state.range = null;
+    renderRangePanel();
+    paintSentences();
+  });
+
+  $("#play-btn").addEventListener("click", () => {
+    const p = state.current;
+    if (!p) return;
+    if (state.playing) {
+      clearTimeout(player.repeatTimer);
+      state.sentenceJob = null;
+      mediaPause();
+      return;
+    }
+    if (state.mode === "sentence") {
+      const idx = state.currentIdx >= 0 ? state.currentIdx : 0;
+      playSentence(idx, state.repeat);
+      return;
+    }
+    // 구간 반복 중이고 위치가 구간 밖이면 구간 처음부터
+    if (state.range) {
+      const starts = startsOf(p);
+      const t = mediaTime();
+      if (t < (starts[state.range.start] || 0) ||
+          t >= sentenceEnd(p, state.range.end)) {
+        mediaSeek(starts[state.range.start] || 0);
+      }
+    }
+    mediaPlay();
+  });
+
+  const step = (delta) => {
+    const p = state.current;
+    if (!p) return;
+    const starts = startsOf(p);
+    const base = state.currentIdx >= 0 ? state.currentIdx : 0;
+    const idx = Math.min(Math.max(base + delta, 0), starts.length - 1);
+    if (starts[idx] === undefined) return;
+    state.tapped = idx;
+    renderSentences();
+    if (state.mode === "sentence") playSentence(idx, state.repeat);
+    else { mediaSeek(starts[idx]); mediaPlay(); }
+  };
+  $("#prev-btn").addEventListener("click", () => step(-1));
+  $("#next-btn").addEventListener("click", () => step(1));
+
+  const modal = $("#help-modal");
+  const openHelp = () => { modal.hidden = false; $("#help-close").focus(); };
+  const closeHelp = () => { modal.hidden = true; };
+  $("#help-btn").addEventListener("click", openHelp);
+  $("#help-btn-2").addEventListener("click", openHelp);
+  $("#help-close").addEventListener("click", closeHelp);
+  modal.addEventListener("click", (e) => { if (e.target === modal) closeHelp(); });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !modal.hidden) closeHelp();
+  });
+}
+
+/* ---------- 시작 ---------- */
+
+async function init() {
+  state.filter = store.get("filter", "all");
+  state.mode = store.get("mode", "whole");
+  state.version = store.get("version", "slow");
+  state.rate = store.get("rate", 1);
+  state.repeat = store.get("repeat", 1);
+
+  bindControls();
+  $("#lib-status").textContent = "구절을 불러오는 중이에요.";
+
+  try {
+    state.passages = await loadPassages();
+    renderLibrary();
+  } catch (e) {
+    state.passages = [];
+    $("#card-grid").innerHTML = "";
+    $("#lib-status").textContent =
+      "구절을 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.";
+  }
+}
+
+init();

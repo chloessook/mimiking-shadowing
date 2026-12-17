@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>미미킹 쉐도잉</title>
+<link rel="preconnect" href="https://www.youtube.com">
+<link rel="preconnect" href="https://i.ytimg.com">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- 목록 화면 -->
+<main id="library" class="screen">
+  <header class="lib-head">
+    <div>
+      <h1>미미킹 쉐도잉</h1>
+      <p class="lib-sub">듣고, 따라 말하기</p>
+    </div>
+    <button id="help-btn" class="text-btn" type="button">사용법</button>
+  </header>
+
+  <button id="continue-btn" class="continue-btn" type="button" hidden></button>
+
+  <nav id="filter-chips" class="chips" aria-label="구절 종류 고르기">
+    <button type="button" class="chip" data-filter="all">전체</button>
+    <button type="button" class="chip" data-filter="audio">모리</button>
+    <button type="button" class="chip" data-filter="youtube">유튜브</button>
+    <button type="button" class="chip" data-filter="podcast">팟캐스트</button>
+  </nav>
+
+  <p id="lib-status" class="lib-status" role="status"></p>
+  <section id="card-grid" class="card-grid" aria-label="구절 목록"></section>
+</main>
+
+<!-- 연습 화면 -->
+<main id="practice" class="screen" hidden>
+  <header class="bar bar-top">
+    <button id="back-btn" class="text-btn" type="button">‹ 목록</button>
+    <div class="practice-title">
+      <strong id="practice-name"></strong>
+      <span id="practice-date"></span>
+    </div>
+    <button id="help-btn-2" class="text-btn" type="button">사용법</button>
+  </header>
+
+  <div class="controls">
+    <div class="segmented" id="mode-seg" role="group" aria-label="연습 방식">
+      <button type="button" data-mode="whole">통째로</button>
+      <button type="button" data-mode="sentence">문장</button>
+    </div>
+    <div class="segmented" id="version-seg" role="group" aria-label="음성 속도 버전" hidden>
+      <button type="button" data-version="slow">느린</button>
+      <button type="button" data-version="normal">보통</button>
+    </div>
+    <div class="segmented" id="rate-seg" role="group" aria-label="재생 속도" hidden>
+      <button type="button" data-rate="0.5">0.5</button>
+      <button type="button" data-rate="0.75">0.75</button>
+      <button type="button" data-rate="1">1</button>
+      <button type="button" data-rate="1.25">1.25</button>
+    </div>
+    <label class="repeat-label" id="repeat-wrap" hidden>
+      한 문장씩
+      <select id="repeat-count" aria-label="한 문장 반복 횟수">
+        <option value="1">1번</option>
+        <option value="2">2번</option>
+        <option value="3">3번</option>
+        <option value="5">5번</option>
+      </select>
+    </label>
+  </div>
+
+  <div id="media-box" class="media-box" hidden></div>
+
+  <section id="range-panel" class="range-panel" aria-label="문장 구간 반복">
+    <p id="range-text">문장을 누르면 시작과 끝을 정할 수 있어요.</p>
+    <button id="range-clear" class="small-btn" type="button" hidden>반복 해제</button>
+  </section>
+
+  <ol id="sentence-list" class="sentence-list" aria-label="문장 목록"></ol>
+
+  <footer class="bar bar-bottom">
+    <button id="prev-btn" class="round-btn" type="button" aria-label="이전 문장">⏮</button>
+    <button id="play-btn" class="play-btn" type="button" aria-label="재생">▶</button>
+    <button id="next-btn" class="round-btn" type="button" aria-label="다음 문장">⏭</button>
+    <span id="time-label" class="time-label">0:00</span>
+  </footer>
+</main>
+
+<!-- 사용법 -->
+<div id="help-modal" class="modal-backdrop" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="help-title">
+    <div class="modal-head">
+      <h2 id="help-title">사용법</h2>
+      <button id="help-close" class="text-btn" type="button">닫기</button>
+    </div>
+    <div class="modal-body">
+      <h3>목록에서 고르기</h3>
+      <p>연습할 구절 카드를 누르세요. 위쪽 버튼으로 모리, 유튜브, 팟캐스트만 볼 수도 있어요.</p>
+      <h3>통째로 듣기</h3>
+      <p>아래 재생 버튼을 누르면 처음부터 끝까지 재생돼요. 지금 읽는 문장은 노랗게 표시되고, 문장을 누르면 그 문장부터 재생돼요.</p>
+      <h3>문장씩 듣기</h3>
+      <p>위쪽에서 문장을 고른 뒤 문장을 누르면 그 문장만 재생돼요. 반복 횟수를 정하면 사이에 쉬는 시간을 두고 같은 문장을 다시 들려줘요. 따라 말할 때 쓰세요.</p>
+      <h3>구간 반복</h3>
+      <p>문장을 누르면 그 아래에 시작과 끝 버튼이 나와요. 시작 문장과 끝 문장을 정하면 통째로 모드에서 그 구간만 계속 반복돼요. 해제는 구간 반복 칸의 반복 해제 버튼으로 해요.</p>
+      <h3>속도</h3>
+      <p>모리 구절은 느린 음성과 보통 음성 중에 고를 수 있어요. 유튜브와 팟캐스트는 0.5부터 1.25까지 속도를 바꿀 수 있어요.</p>
+      <h3>새 구절 넣기</h3>
+      <p>새 구절은 Muse에게 책 구절을 주면 음성을 만들어 목록에 넣어줘요. 이 페이지를 새로고침하면 새 구절이 보여요.</p>
+    </div>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
